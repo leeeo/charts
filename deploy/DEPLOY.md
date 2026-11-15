@@ -19,6 +19,20 @@
 style 속성으로 쓰기 때문이다(0.8.0부터 도넛 가운데 글자 크기는 style 속성을 쓰지 않는다). 색 값은 검증기가 `#hex`, `var(--토큰)`, 색 이름만 받고, 글자는 모두 이스케이프한다.
 `<style>` 블록과 인라인 스크립트는 계속 막는다.
 
+## 0.9.0 release status (2026-11-15, TODO-77)
+
+- Package `0.9.0` (`927d597`, tag `v0.9.0`) was published after typecheck, 273 tests and build passed.
+  The 228 default example renders remain byte-identical. The earnings consumer deployed the opt-in stages layout.
+- The site built successfully (57 examples, 133 files), its SHA-256 manifest matched on the VM, and the PC full-artifact
+  identity release check passed. Activation stopped at the VM identity check: the script invoked system `python3`,
+  whose image metadata check raised `ModuleNotFoundError: No module named 'PIL'`.
+- No symlink swap or container recreation ran. The healthy `20261114-ieo-copy-cb2b594` site (0.8.2) remains active.
+  No settings were changed and no deployment retry was attempted. Public root 200, missing path 404, POST 405,
+  CSP, HSTS, nosniff and frame denial were verified. This is a blocked site version refresh, not a completed site release.
+- The local Korean blog draft is in the earnings stage-comparison vault folder as `릴리스 블로그 초안 0.9.0.md`.
+  It has not been saved to Naver or published; independent quality review did not run because the Claude provider
+  was not authenticated. The draft and site refresh remain distinct from the completed package and earnings release.
+
 ## 롤백
 
 - 이전 릴리스로: `html` 링크를 이전 `releases/...`로 바꾸고 컨테이너를 다시 만든다.
