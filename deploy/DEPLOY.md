@@ -9,8 +9,10 @@
 
 1. `npm ci && npm run site`로 `site/dist`를 만든다. 올리는 것은 `site/dist`의 파일뿐이다.
 2. 파일별 SHA-256 목록과 함께 서버의 `releases/<날짜>-<커밋>/html`에 풀고, 목록 대조가 통과해야 다음으로 간다.
-3. 배포 루트의 `html` 링크를 새 릴리스로 바꾸고 `docker compose up -d --force-recreate`로 다시 만든다.
-   Docker bind mount는 링크만 바꿔서는 새 대상을 따라가지 않는다.
+3. 이 폴더의 `release.sh`를 VM에 올리고 `sh release.sh <릴리스명>`으로 활성화한다.
+   러너는 공유 배포 잠금 안에서 manifest와 전체 출하물 신원 검사를 통과한 뒤 설정 파일과 이전 경로를
+   릴리스 폴더에 보관하고 `html` 링크를 바꾼다. Docker bind mount 갱신을 위해 컨테이너를 다시 만들며,
+   재생성 또는 loopback 확인 실패 시 이전 링크와 컨테이너를 복구한다.
 4. 공개 주소에서 응답 헤더·CSP·없는 경로 404·POST 405와 390·1440 밝게·어둡게 콘솔 오류 0을 확인한다.
 
 ## CSP
@@ -32,6 +34,19 @@ style 속성으로 쓰기 때문이다(0.8.0부터 도넛 가운데 글자 크�
 - The local Korean blog draft is in the earnings stage-comparison vault folder as `릴리스 블로그 초안 0.9.0.md`.
   It has not been saved to Naver or published; independent quality review did not run because the Claude provider
   was not authenticated. The draft and site refresh remain distinct from the completed package and earnings release.
+
+### Identity runner environment (TODO-77)
+
+- Run the VM identity check with `~/apps/social/venv/bin/python`, never system `python3`.
+  The existing runner dependencies are pinned in the operations repository at
+  `deploy/social/requirements.txt` and `deploy/social/requirements.lock` (`Pillow==13.0.0`).
+  This venv already contains that exact version; the failure was interpreter selection.
+- To rebuild that environment, use the operations repository's lock:
+  `~/.local/bin/uv pip sync --python ~/apps/social/venv/bin/python ~/apps/social/app/deploy/social/requirements.lock`.
+  Do not install unpinned packages into system Python or bypass the metadata/OCR receipts.
+- The original failure is reproducible with
+  `python3 ~/.local/bin/identity_check.py gate-static releases/20261115-stages-927d597/html --live-root html --app leeeo-charts-web`:
+  `identity_core.metadata` importing `PIL.Image` raises `ModuleNotFoundError: No module named 'PIL'`.
 
 ## 롤백
 
