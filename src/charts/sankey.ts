@@ -26,7 +26,11 @@ export interface SankeyNode {
   /** Stage layout: a short line under the value, e.g. a margin. */
   note?: string;
 }
-export interface SankeyStage { id: string; label: string; note?: string }
+export interface SankeyStage {
+  id: string; label: string; note?: string;
+  /** Adjacent accounting steps may share one visual column; its heading is the last step's label. */
+  column?: string;
+}
 export interface SankeyLink { source: string; target: string; value: Value; quality?: string; tone?: SankeyTone }
 export interface SankeySpec extends BaseSpec {
   type: 'sankey';
@@ -126,10 +130,12 @@ export const plugin = definePlugin<SankeySpec>({
     const layout = oneOf(o.layout, 'layout', ['flow', 'stages'] as const);
     if (layout !== undefined) out.layout = layout;
     if (o.stages !== undefined) {
-      out.stages = idList(o.stages, 'stages', ['label', 'note'], MAX_STAGES, (it, p, id) => {
+      out.stages = idList(o.stages, 'stages', ['label', 'note', 'column'], MAX_STAGES, (it, p, id) => {
         const st: SankeyStage = { id, label: str(it.label, `${p}.label`, 30) };
         const sn = optStr(it.note, `${p}.note`, 40);
         if (sn !== undefined) st.note = sn;
+        const column = optStr(it.column, `${p}.column`, 64);
+        if (column !== undefined) st.column = column;
         return st;
       });
     }
@@ -175,6 +181,13 @@ export const plugin = definePlugin<SankeySpec>({
     });
     if (out.layout === 'stages') {
       if (!out.stages?.length) fail('stages', 'is required when layout is "stages"');
+      const seenColumns = new Set<string>();
+      out.stages.forEach((st, i) => {
+        const column = st.column ?? st.id;
+        if (i && column === (out.stages?.[i - 1]?.column ?? out.stages?.[i - 1]?.id)) return;
+        if (seenColumns.has(column)) fail(`stages[${i}].column`, 'steps sharing a column must be adjacent');
+        seenColumns.add(column);
+      });
       const stageIdx = new Map(out.stages.map((st, i) => [st.id, i]));
       const lanes = new Set<number>();
       const at = out.nodes.map((n, i) => {
@@ -254,7 +267,8 @@ export const plugin = definePlugin<SankeySpec>({
       const canFocus = drawnLinks.length + geo.nodes.filter(Boolean).length <= MAX_FOCUS;
       const stageIdx = new Map((spec.stages ?? []).map((st, i) => [st.id, i]));
       const rectAttrs = (b: [number, number, number, number]): string => `x="${n2(b[0])}" y="${n2(b[1])}" width="${n2(b[2] - b[0])}" height="${n2(b[3] - b[1])}"`;
-      const panelSvg = geo.panels.map((p, st) => `<rect class="lc-sk-panel${st % 2 ? ' lc-sk-panel-alt' : ''}" ${rectAttrs(p)}/>`).join('');
+      const panelSvg = geo.panels.map((p, st) => st && geo.columns[st] === geo.columns[st - 1] ? ''
+        : `<rect class="lc-sk-panel${(geo.columns[st] as number) % 2 ? ' lc-sk-panel-alt' : ''}" ${rectAttrs(p)}/>`).join('');
       let linkSvg = '';
       for (const b of geo.bands) {
         const x = links[b.i] as (typeof links)[number];
@@ -267,7 +281,7 @@ export const plugin = definePlugin<SankeySpec>({
       geo.nodes.forEach((b, i) => {
         if (!b) return;
         const n = nodes[i] as SankeyNode;
-        const place = `data-stage="${stageIdx.get(n.stage as string)}" data-lane="${n.lane === 'main' ? 'main' : 'side'}"`;
+        const place = `data-stage="${geo.columns[stageIdx.get(n.stage as string) as number]}" data-lane="${n.lane === 'main' ? 'main' : 'side'}"`;
         const shape = `<rect class="lc-mark lc-node ${toneCls(nodeTone(i), i, n.color)} data-i="${i}" data-v="${nodeV[i]}" ${place} ${rectAttrs(b)}/>` + hatch(nodeTone(i), 'rect', rectAttrs(b));
         nodeSvg += canFocus ? focusable(ctx, 'lc-pt-node', nodeText(i), shape, (b[0] + b[2]) / 2, b[1]) : shape;
       });
@@ -503,7 +517,7 @@ export function stageGeo(spec: SankeySpec, W: number): StageGeo {
   });
   return stageLayout({
     W,
-    stages: (spec.stages ?? []).map((st) => ({ label: st.label, ...(st.note ? { note: st.note } : {}) })),
+    stages: (spec.stages ?? []).map((st) => ({ label: st.label, column: st.column ?? st.id, ...(st.note ? { note: st.note } : {}) })),
     nodes: spec.nodes.map((n, i) => {
       const v = Math.max(inSum[i] as number, outSum[i] as number);
       return { stage: stageIdx.get(n.stage as string) as number, main: n.lane === 'main', v, name: `${n.label}${n.computed ? '*' : ''}`, value: fmt(v), ...(n.note ? { note: n.note } : {}) };

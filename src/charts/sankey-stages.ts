@@ -10,7 +10,7 @@ import { clamp, n2, truncate, tw } from '../format.ts';
 export type Box = [x0: number, y0: number, x1: number, y1: number];
 export interface StageIn {
   W: number;
-  stages: { label: string; note?: string }[];
+  stages: { label: string; note?: string; column?: string }[];
   /** A node with v = 0 is not drawn. */
   nodes: { stage: number; main: boolean; v: number; name: string; value: string; note?: string }[];
   /** Drawn links only (v > 0), source and target as node indices. */
@@ -23,7 +23,7 @@ export interface StageText {
   lines: { role: StageRole; text: string; dy: number; inline?: boolean }[]; box: Box;
 }
 export interface StageGeo {
-  H: number; vertical: boolean; panels: Box[]; nodes: (Box | null)[];
+  H: number; vertical: boolean; panels: Box[]; columns: number[]; nodes: (Box | null)[];
   bands: { i: number; d: string; ax: number; ay: number }[]; texts: StageText[];
 }
 
@@ -58,7 +58,16 @@ function wrap2(s: string, room: number, size: number): string[] {
 export function stageLayout(input: StageIn): StageGeo {
   const { W, stages, nodes, links } = input;
   const S = stages.length;
-  const vertical = W < STAGE_VERTICAL_BELOW;
+  const columns = stages.map(() => 0);
+  const groups: number[][] = [];
+  stages.forEach((st, s) => {
+    const previous = stages[s - 1];
+    if (!previous || (st.column ?? String(s)) !== (previous.column ?? String(s - 1))) groups.push([]);
+    columns[s] = groups.length - 1;
+    groups[groups.length - 1]?.push(s);
+  });
+  const grouped = groups.length < S;
+  const vertical = W < (grouped ? 800 : STAGE_VERTICAL_BELOW);
   const sz: Sizes = vertical ? SIZES.tall : SIZES.wide;
   const mainOf = stages.map(() => -1);
   const sidesOf: number[][] = stages.map(() => []);
@@ -110,15 +119,22 @@ export function stageLayout(input: StageIn): StageGeo {
   // the value and the note. A computed node's '*' moves to the header.
   const laneLines = (s: number, room: number): Line[] => {
     const st = stages[s] as StageIn['stages'][number];
+    const group = groups[columns[s] as number] as number[];
+    const shared = group.length > 1;
+    const first = group[0] === s;
+    const heading = stages[group[group.length - 1] as number]?.label ?? st.label;
+    const heads: Line[] = !shared || first
+      ? [{ role: 'head', text: truncate(shared ? heading : st.label, room, sz.head), size: sz.head }] : [];
     const m = mainOf[s] as number;
-    if (m < 0) return [{ role: 'head', text: truncate(st.label, room, sz.head), size: sz.head }, ...(st.note ? [{ role: 'note' as const, text: truncate(st.note, room, sz.note), size: sz.note }] : [])];
+    if (m < 0) return [...(heads.length ? heads : [{ role: 'name' as const, text: truncate(st.label, room, sz.name), size: sz.name }]),
+      ...(st.note ? [{ role: 'note' as const, text: truncate(st.note, room, sz.note), size: sz.note }] : [])];
     const n = nodes[m] as StageIn['nodes'][number];
     const same = n.name === st.label || n.name === `${st.label}*`;
     return [
-      { role: 'head', text: truncate(same ? n.name : st.label, room, sz.head), size: sz.head },
-      ...(same ? [] : [{ role: 'name' as const, text: truncate(n.name, room, sz.name), size: sz.name }]),
+      ...(shared ? heads : [{ role: 'head' as const, text: truncate(same ? n.name : st.label, room, sz.head), size: sz.head }]),
+      ...(!shared && same ? [] : [{ role: 'name' as const, text: truncate(n.name, room, sz.name), size: sz.name }]),
       { role: 'val', text: truncate(n.value, room / 1.06, sz.lane), size: sz.lane },
-      ...(n.note ? [{ role: 'note' as const, text: truncate(n.note, room / 1.06, sz.note), size: sz.note }] : []),
+      ...(n.note ? wrap2(n.note, room / 1.06, sz.note).map((text) => ({ role: 'note' as const, text, size: sz.note })) : []),
     ];
   };
   const sideLines = (i: number, room: number, oneLine: boolean): Line[] => {
@@ -143,6 +159,11 @@ export function stageLayout(input: StageIn): StageGeo {
   const boxes: (Box | null)[] = nodes.map(() => null);
   const texts: StageText[] = [];
   const panels: Box[] = [];
+  const mergedPanels = (): Box[] => panels.map((_, s) => {
+    const parts = (groups[columns[s] as number] as number[]).map((i) => panels[i] as Box);
+    return [Math.min(...parts.map((p) => p[0])), Math.min(...parts.map((p) => p[1])),
+      Math.max(...parts.map((p) => p[2])), Math.max(...parts.map((p) => p[3]))];
+  });
   const out: StageGeo['bands'] = [];
   const edge = stages.map(() => 0);   // start of each stage's column along the main axis
   const leadTo = stages.map(() => 0); // tall layout: where a band leaving a side node may start to curve
@@ -152,9 +173,13 @@ export function stageLayout(input: StageIn): StageGeo {
     const DROP = 22; const GAP = 12;
     const inner = W - 2 * PAD;
     // The first column only holds its lane node (revenue, typically), so it is as narrow as its text.
-    const narrowFirst = S > 1 && (sidesOf[0] as number[]).length === 0;
+    const narrowFirst = groups.length > 1 && groups[0]?.length === 1 && (sidesOf[0] as number[]).length === 0;
     const w0 = narrowFirst ? clamp(blockW(laneLines(0, inner)) + NODE_W, 56, inner * 0.3) : inner / S;
-    const pw = stages.map((_, s) => (s === 0 ? w0 : narrowFirst ? (inner - w0) / (S - 1) : inner / S));
+    const pw = stages.map((_, s) => {
+      const c = columns[s] as number;
+      const group = groups[c] as number[];
+      return (narrowFirst ? c === 0 ? w0 : (inner - w0) / (groups.length - 1) : inner / groups.length) / group.length;
+    });
     let x = PAD;
     stages.forEach((_, s) => { edge[s] = x; x += pw[s] as number; });
     const mainX = (s: number): number => (edge[s] as number) + (pw[s] as number) - NODE_W - 4;
@@ -169,13 +194,18 @@ export function stageLayout(input: StageIn): StageGeo {
     stages.forEach((_, s) => {
       const m = mainOf[s] as number;
       if (m >= 0) { boxes[m] = [mainX(s), c0, mainX(s) + NODE_W, c0 + size(m, k)]; bottom = Math.max(bottom, c0 + size(m, k)); }
-      const sx = (edge[s] as number) + clamp((pw[s] as number) * 0.3, 30, 90);
-      let y = c0 + laneClear(s, k) + DROP;
-      for (const i of sidesOf[s] as number[]) {
+    });
+    groups.forEach((group) => {
+      const sides = group.flatMap((s) => sidesOf[s] ?? []);
+      if (group.length > 1) sides.sort((a, b) => (nodes[b]?.v ?? 0) - (nodes[a]?.v ?? 0));
+      let y = c0 + Math.max(...group.map((s) => laneClear(s, k))) + DROP;
+      for (const i of sides) {
+        const s = stageOf(i);
+        const sx = (edge[s] as number) + clamp((pw[s] as number) * 0.3, 30, 90);
         const h = size(i, k);
         const beside = mainX(s) - 8 - (sx + NODE_W + 8);
         // Beside the node when nothing leaves its far edge and the text fits; otherwise under it, clear of the bands.
-        const under = hasFar(i) || beside < 64;
+        const under = hasFar(i) || beside < Math.max(64, tw(nodes[i]?.value ?? '', sz.side) * 1.06);
         const lines = sideLines(i, under ? mainX(s) - 6 - sx : beside, false);
         const bh = blockH(lines);
         const slot = under ? h + 4 + bh : Math.max(h, bh);
@@ -199,7 +229,7 @@ export function stageLayout(input: StageIn): StageGeo {
       out.push({ i: b.i, ax: xm, ay: (ya + yb) / 2 + th / 2,
         d: `M${n2(xa)},${n2(ya)}L${n2(xl)},${n2(ya)}C${n2(xm)},${n2(ya)} ${n2(xm)},${n2(yb)} ${n2(xb)},${n2(yb)}L${n2(xb)},${n2(yb + th)}C${n2(xm)},${n2(yb + th)} ${n2(xm)},${n2(ya + th)} ${n2(xl)},${n2(ya + th)}L${n2(xa)},${n2(ya + th)}Z` });
     }
-    return { H, vertical, panels, nodes: boxes, bands: out, texts };
+    return { H, vertical, panels: mergedPanels(), columns, nodes: boxes, bands: out, texts };
   }
 
   // Tall layout: stages run top to bottom, values run left to right from the gutter.
@@ -236,13 +266,15 @@ export function stageLayout(input: StageIn): StageGeo {
         // One row per side node under the bars, in bar order. A node whose far edge feeds the lane keeps its text
         // beside that band (right of it when there is room, otherwise left of it).
         const n = nodes[i] as StageIn['nodes'][number];
+        const far = bands.filter((b) => b.left === i);
+        const rightRoom = W - PAD - (x + w + 6);
+        const room = rightRoom >= 64 ? rightRoom : avail - 4;
         const oneW = tw(`${n.name} `, sz.name) + tw(n.value, sz.side) * 1.06;
-        const single = !n.note && oneW <= avail - 4;
+        const single = !n.note && oneW <= room;
         const lines: Line[] = single
           ? [{ role: 'name', text: `${n.name} `, size: sz.side }, { role: 'val', text: n.value, size: sz.side, inline: true }]
-          : sideLines(i, avail - 4, true);
+          : sideLines(i, room, false);
         const bw = single ? oneW : blockW(lines);
-        const far = bands.filter((b) => b.left === i);
         const bandX = far.length ? x + (offL.get((far[0] as (typeof bands)[number]).i) as number) * k : x;
         let lx = clamp(x, c0 + 2, W - PAD - bw);
         if (far.length) lx = x + w + 6 + bw <= W - PAD ? x + w + 6 : clamp(bandX - 6 - bw, c0 + 2, W - PAD - bw);
@@ -274,5 +306,5 @@ export function stageLayout(input: StageIn): StageGeo {
     out.push({ i: b.i, ax: (xa + xb) / 2 + th / 2, ay: ym,
       d: `M${n2(xa)},${n2(ya)}L${n2(xa)},${n2(yl)}C${n2(xa)},${n2(ym)} ${n2(xb)},${n2(ym)} ${n2(xb)},${n2(yb)}L${n2(xb + th)},${n2(yb)}C${n2(xb + th)},${n2(ym)} ${n2(xa + th)},${n2(ym)} ${n2(xa + th)},${n2(yl)}L${n2(xa + th)},${n2(ya)}Z` });
   }
-  return { H, vertical, panels, nodes: boxes, bands: out, texts };
+  return { H, vertical, panels: mergedPanels(), columns, nodes: boxes, bands: out, texts };
 }

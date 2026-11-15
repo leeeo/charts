@@ -8,6 +8,7 @@ const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.ur
 // The vendored @leeeo/chrome copy is pinned by its VERSION stamp; an edit here means the site ejected it.
 test('site vendored @leeeo/chrome files match their pinned VERSION stamp', () => {
   const [header, ...files] = read('site/vendor/leeeo-chrome/VERSION').toString().trim().split('\n');
+  assert.ok(header, 'VERSION must have a package header');
   assert.match(header, /^@leeeo\/chrome \d+\.\d+\.\d+$/);
   assert.equal(files.length, 3);
   for (const line of files) {

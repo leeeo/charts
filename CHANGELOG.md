@@ -3,7 +3,7 @@
 ## 0.9.0
 - Sankey: opt-in stage layout, `layout: "stages"`. The default layout is untouched: a spec without `layout` renders
   byte-identical to 0.8.2, and the new node fields are ignored there.
-  - `stages: [{ id, label, note? }]` are fixed columns left to right, each with a header. Every node names its `stage`;
+  - `stages: [{ id, label, note?, column? }]` are fixed columns left to right, each with a header. Every node names its `stage`;
     `lane: "main"` (one per stage) puts it at the end of its column on one straight, top-aligned lane, and the other
     nodes (`lane: "side"`, the default) drop below the lane inside the same column, in spec order with one gap.
   - Labels sit outside the bands and never meet: the header, the value and an optional `note` (a margin, say) above
@@ -17,6 +17,13 @@
     the right with one text row each), so a phone never scrolls sideways. The canvas height follows the content;
     `height`, `align`, `relax` and `order` are not used by this layout.
   - Tones, the cost hatch, the computed `*`, value boxes, keyboard focus and the description are the same as before.
+  - Long margin notes wrap instead of losing their percentage on phones. A side label next to a returning band uses
+    the available right gutter before falling back, so it stays outside the main profit band.
+  - Adjacent steps may share a `column`; the last step names its heading. Pretax and net income can therefore stay
+    as exact accounting steps inside one net-income column, without invented pairwise allocations. Shared columns
+    switch to top-to-bottom below 800px so their internal steps have room for readable values.
+- Release checks: assert the vendored site chrome VERSION header exists before matching it, so the full strict
+  typecheck also verifies the existing package-stamp test without an undefined header.
 
 ## 0.8.2
 - Site only. The library is unchanged: `dist/` is the same as 0.8.1 apart from the version in `package.json`.
