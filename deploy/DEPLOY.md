@@ -47,6 +47,20 @@ style 속성으로 쓰기 때문이다(0.8.0부터 도넛 가운데 글자 크�
 - The original failure is reproducible with
   `python3 ~/.local/bin/identity_check.py gate-static releases/20261115-stages-927d597/html --live-root html --app leeeo-charts-web`:
   `identity_core.metadata` importing `PIL.Image` raises `ModuleNotFoundError: No module named 'PIL'`.
+- Recovery attempt: runner commit `40c9be8` passed the public pre-push identity gate (0 findings).
+  Both the PC full-artifact check and the VM gate then passed with 0 findings for the identical 133-file release.
+  `release.sh` saved `compose.before.yaml`, `nginx.before.conf` and `previous.txt` under
+  `releases/20261115-stages-927d597/` before activation.
+- Activation did not complete: immediately after Compose reported Started, the loopback probe failed with
+  `curl: (56) Recv failure: Connection reset by peer`. The runner restored the previous symlink and recreated the
+  previous container, then exited 1 with `ROLLED_BACK charts`. No second deployment was attempted.
+  The reset's underlying cause has not been established; container startup readiness needs investigation
+  before another release. The saved release directory is retained as evidence and must not be reused blindly.
+- Restored production is `20261114-ieo-copy-cb2b594` (0.8.2), container healthy, configuration hashes unchanged.
+  Public GET 200, missing path and `.env` 404, POST 405, CSP/HSTS/nosniff/DENY retained.
+  Edge at 390 (DPR 3) and 1440 in both themes confirmed 0.8.2, no horizontal overflow or console errors.
+  **Production 0.9.0 and its stages behavior remain unverified.** There is no dedicated stages gallery example
+  in the 57-example build; the new opt-in API is covered by the package tests.
 
 ## 롤백
 
