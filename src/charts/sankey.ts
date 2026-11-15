@@ -6,14 +6,27 @@
 // `align: "justify"` puts every end node in the last column and `relax` moves nodes towards their bands to cut
 // crossings. Inside each column nodes are reordered to reduce band crossings (`order: "auto"`, default since 0.7.0);
 // `order: "input"` keeps the spec order top to bottom. Auto ordering only moves a node when crossings strictly drop.
+// Stage layout (0.9.0, opt-in): `layout: "stages"` with `stages` and a `stage` / `lane` hint on every node draws fixed,
+// headed stage columns with the main path on one straight lane and the other nodes dropping below it; under 520px the
+// same structure runs top to bottom. Geometry in sankey-stages.ts. Without `layout` nothing changes.
 import type { BaseSpec, Value } from '../types.ts';
 import { definePlugin } from '../plugin.ts';
 import { BASE, base, color, dict, fail, idList, oneOf, optBool, optStr, str, value } from '../check.ts';
 import { type Ctx, MAX_FOCUS, colorAttrs, empty, focusable, frame, pct, table, wrapTable } from '../kit.ts';
 import { esc, makeFmt, n2, truncate, tw } from '../format.ts';
+import { type StageGeo, stageLayout } from './sankey-stages.ts';
 
 export type SankeyTone = 'revenue' | 'profit' | 'cost' | 'neutral';
-export interface SankeyNode { id: string; label: string; color?: string; quality?: string; tone?: SankeyTone; computed?: boolean }
+export interface SankeyNode {
+  id: string; label: string; color?: string; quality?: string; tone?: SankeyTone; computed?: boolean;
+  /** Stage layout: the id of the node's stage column. */
+  stage?: string;
+  /** Stage layout: "main" puts the node on the lane (one per stage); "side" (default) drops it below the lane. */
+  lane?: 'main' | 'side';
+  /** Stage layout: a short line under the value, e.g. a margin. */
+  note?: string;
+}
+export interface SankeyStage { id: string; label: string; note?: string }
 export interface SankeyLink { source: string; target: string; value: Value; quality?: string; tone?: SankeyTone }
 export interface SankeySpec extends BaseSpec {
   type: 'sankey';
@@ -27,12 +40,20 @@ export interface SankeySpec extends BaseSpec {
   order?: 'auto' | 'input';
   /** Legend text for nodes marked `computed` (shown after '*'). */
   computedNote?: string;
+  /**
+   * "flow" (default): columns by longest path. "stages": fixed stage columns from `stages` and each node's `stage` /
+   * `lane`; the canvas height then follows the content, and `height`, `align`, `relax` and `order` are not used.
+   */
+  layout?: 'flow' | 'stages';
+  /** Stage columns left to right (stage layout). `note` is shown under the header of a stage without a lane node. */
+  stages?: SankeyStage[];
 }
 
 const TONES = ['revenue', 'profit', 'cost', 'neutral'] as const;
 
 const MAX_NODES = 100;
 const MAX_LINKS = 500;
+const MAX_STAGES = 8;
 const NODE_W = 12;
 const PAD_Y = 8;
 const GAP = 10;
@@ -81,10 +102,10 @@ export const plugin = definePlugin<SankeySpec>({
   names: { ko: '생키 다이어그램', en: 'Sankey diagram' },
   defaultWidth: 720,
   validate(input) {
-    const o = dict(input, 'spec', [...BASE, 'nodes', 'links', 'align', 'relax', 'order', 'computedNote']);
+    const o = dict(input, 'spec', [...BASE, 'nodes', 'links', 'align', 'relax', 'order', 'computedNote', 'layout', 'stages']);
     const out = base(o) as unknown as SankeySpec;
     out.type = 'sankey';
-    out.nodes = idList(o.nodes, 'nodes', ['label', 'color', 'quality', 'tone', 'computed'], MAX_NODES, (it, p, id) => {
+    out.nodes = idList(o.nodes, 'nodes', ['label', 'color', 'quality', 'tone', 'computed', 'stage', 'lane', 'note'], MAX_NODES, (it, p, id) => {
       const n: SankeyNode = { id, label: str(it.label, `${p}.label`, 60) };
       const c = color(it.color, `${p}.color`);
       const q = optStr(it.quality, `${p}.quality`, 60);
@@ -94,8 +115,24 @@ export const plugin = definePlugin<SankeySpec>({
       if (q !== undefined) n.quality = q;
       if (tone !== undefined) n.tone = tone;
       if (computed !== undefined) n.computed = computed;
+      const stage = optStr(it.stage, `${p}.stage`, 64);
+      const lane = oneOf(it.lane, `${p}.lane`, ['main', 'side'] as const);
+      const nt = optStr(it.note, `${p}.note`, 60);
+      if (stage !== undefined) n.stage = stage;
+      if (lane !== undefined) n.lane = lane;
+      if (nt !== undefined) n.note = nt;
       return n;
     });
+    const layout = oneOf(o.layout, 'layout', ['flow', 'stages'] as const);
+    if (layout !== undefined) out.layout = layout;
+    if (o.stages !== undefined) {
+      out.stages = idList(o.stages, 'stages', ['label', 'note'], MAX_STAGES, (it, p, id) => {
+        const st: SankeyStage = { id, label: str(it.label, `${p}.label`, 30) };
+        const sn = optStr(it.note, `${p}.note`, 40);
+        if (sn !== undefined) st.note = sn;
+        return st;
+      });
+    }
     const align = oneOf(o.align, 'align', ['left', 'justify'] as const);
     const relax = optBool(o.relax, 'relax');
     const order = oneOf(o.order, 'order', ['auto', 'input'] as const);
@@ -136,16 +173,39 @@ export const plugin = definePlugin<SankeySpec>({
       if (tone !== undefined) l.tone = tone;
       return l;
     });
+    if (out.layout === 'stages') {
+      if (!out.stages?.length) fail('stages', 'is required when layout is "stages"');
+      const stageIdx = new Map(out.stages.map((st, i) => [st.id, i]));
+      const lanes = new Set<number>();
+      const at = out.nodes.map((n, i) => {
+        const st = n.stage === undefined ? undefined : stageIdx.get(n.stage);
+        if (st === undefined) fail(`nodes[${i}].stage`, 'must be the id of a stage');
+        if (n.lane === 'main') {
+          if (lanes.has(st)) fail(`nodes[${i}].lane`, 'only one node per stage may be "main"');
+          lanes.add(st);
+        }
+        return { st, main: n.lane === 'main' };
+      });
+      out.links.forEach((l, i) => {
+        const a = at[index.get(l.source) as number] as (typeof at)[number];
+        const b = at[index.get(l.target) as number] as (typeof at)[number];
+        const ok = a.main && b.main ? a.st !== b.st : a.main ? a.st <= b.st : b.main ? b.st <= a.st : false;
+        if (!ok) fail(`links[${i}]`, 'must join two lane nodes of different stages, or a lane node and a side node of the same or a later stage');
+      });
+    }
     return out;
   },
-  height(spec) {
+  height(spec, width) {
+    if (spec.layout === 'stages') return stageGeo(spec, width).H;
     const index = new Map(spec.nodes.map((n, i) => [n.id, i]));
     const col = columns(spec.nodes.length, spec.links.map((l) => ({ s: index.get(l.source) as number, t: index.get(l.target) as number })), spec.align === 'justify');
     const per = new Map<number, number>();
     for (const c of col) per.set(c, (per.get(c) ?? 0) + 1);
     return Math.min(720, Math.max(240, Math.max(...per.values()) * 44 + 2 * PAD_Y));
   },
-  render(spec, ctx: Ctx) {
+  render(spec, ctx0: Ctx) {
+    const geo = spec.layout === 'stages' ? stageGeo(spec, ctx0.W) : null;
+    const ctx: Ctx = geo ? { ...ctx0, H: geo.H } : ctx0;
     const t = ctx.t;
     const L2 = L[ctx.lang];
     const nodes = spec.nodes;
@@ -190,7 +250,37 @@ export const plugin = definePlugin<SankeySpec>({
     let svg = '';
     const drawnLinks = links.filter((x) => x.l.value !== null && x.l.value > 0);
     if (!drawnLinks.length) svg = empty(ctx);
-    else {
+    else if (geo) {
+      const canFocus = drawnLinks.length + geo.nodes.filter(Boolean).length <= MAX_FOCUS;
+      const stageIdx = new Map((spec.stages ?? []).map((st, i) => [st.id, i]));
+      const rectAttrs = (b: [number, number, number, number]): string => `x="${n2(b[0])}" y="${n2(b[1])}" width="${n2(b[2] - b[0])}" height="${n2(b[3] - b[1])}"`;
+      const panelSvg = geo.panels.map((p, st) => `<rect class="lc-sk-panel${st % 2 ? ' lc-sk-panel-alt' : ''}" ${rectAttrs(p)}/>`).join('');
+      let linkSvg = '';
+      for (const b of geo.bands) {
+        const x = links[b.i] as (typeof links)[number];
+        const tone = linkTone(x);
+        const ends = `data-s="${x.s}" data-t="${x.t}"`;
+        const shape = `<path class="lc-mark lc-link ${toneCls(tone, x.s, nodes[x.s]?.color)} data-i="${x.i}" data-v="${x.l.value}" ${ends} d="${b.d}"/>` + hatch(tone, 'path', `${ends} d="${b.d}"`);
+        linkSvg += canFocus ? focusable(ctx, 'lc-pt-link', linkText(x), shape, b.ax, b.ay) : shape;
+      }
+      let nodeSvg = '';
+      geo.nodes.forEach((b, i) => {
+        if (!b) return;
+        const n = nodes[i] as SankeyNode;
+        const place = `data-stage="${stageIdx.get(n.stage as string)}" data-lane="${n.lane === 'main' ? 'main' : 'side'}"`;
+        const shape = `<rect class="lc-mark lc-node ${toneCls(nodeTone(i), i, n.color)} data-i="${i}" data-v="${nodeV[i]}" ${place} ${rectAttrs(b)}/>` + hatch(nodeTone(i), 'rect', rectAttrs(b));
+        nodeSvg += canFocus ? focusable(ctx, 'lc-pt-node', nodeText(i), shape, (b[0] + b[2]) / 2, b[1]) : shape;
+      });
+      const labelSvg = geo.texts.map((tx) => {
+        const x = n2(tx.x);
+        const tone = tx.node === null ? 'lc-sk-empty"' : toneCls(nodeTone(tx.node), tx.node, nodes[tx.node]?.color);
+        return `<text class="lc-node-lbl lc-sk-lbl${tx.lane ? ' lc-sk-lane' : ''} ${tone} data-stage="${tx.stage}"${tx.node === null ? '' : ` data-node="${tx.node}"`} x="${x}" y="${n2(tx.y)}"${tx.anchor === 'end' ? ' text-anchor="end"' : ''}>` +
+          tx.lines.map((ln) => `<tspan class="${ln.role === 'val' ? 'lc-node-val ' : ''}lc-sk-${ln.role}"${ln.inline ? '' : ` x="${x}"`}${ln.dy ? ` dy="${ln.dy}"` : ''}>${esc(ln.text)}</tspan>`).join('') + '</text>';
+      }).join('');
+      const defs = linkSvg.includes('lc-sk-hatch') || nodeSvg.includes('lc-sk-hatch')
+        ? `<defs><pattern id="${hatchId}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path class="lc-sk-hatch-line" d="M0 0V6"/></pattern></defs>` : '';
+      svg = `${defs}<g class="lc-sk-panels" aria-hidden="true">${panelSvg}</g><g class="lc-links">${linkSvg}</g><g class="lc-nodes">${nodeSvg}</g><g class="lc-node-lbls lc-sk-${geo.vertical ? 'tall' : 'wide'}" aria-hidden="true">${labelSvg}</g>`;
+    } else {
       // Vertical scale: the fullest column fills the height; every column shares it so bands stay proportional.
       const byCol: number[][] = Array.from({ length: C }, () => []);
       nodes.forEach((_, i) => { if ((nodeV[i] ?? 0) > 0) byCol[col[i] as number]?.push(i); });
@@ -397,6 +487,30 @@ export const plugin = definePlugin<SankeySpec>({
     return frame(ctx, spec, svg, desc, lg, wrapTable(spec.table ?? 'details', t, linkTbl + nodeTbl));
   },
 });
+
+/** Stage-layout geometry for a validated spec at a width: node values and visible texts, then sankey-stages.ts. */
+export function stageGeo(spec: SankeySpec, W: number): StageGeo {
+  const index = new Map(spec.nodes.map((n, i) => [n.id, i]));
+  const stageIdx = new Map((spec.stages ?? []).map((st, i) => [st.id, i]));
+  const fmt = makeFmt(spec.unit, spec.links.map((l) => l.value));
+  const inSum = spec.nodes.map(() => 0); const outSum = spec.nodes.map(() => 0);
+  const drawn: { i: number; s: number; t: number; v: number }[] = [];
+  spec.links.forEach((l, i) => {
+    if (l.value === null || l.value <= 0) return;
+    const s = index.get(l.source) as number; const t = index.get(l.target) as number;
+    outSum[s] = (outSum[s] as number) + l.value; inSum[t] = (inSum[t] as number) + l.value;
+    drawn.push({ i, s, t, v: l.value });
+  });
+  return stageLayout({
+    W,
+    stages: (spec.stages ?? []).map((st) => ({ label: st.label, ...(st.note ? { note: st.note } : {}) })),
+    nodes: spec.nodes.map((n, i) => {
+      const v = Math.max(inSum[i] as number, outSum[i] as number);
+      return { stage: stageIdx.get(n.stage as string) as number, main: n.lane === 'main', v, name: `${n.label}${n.computed ? '*' : ''}`, value: fmt(v), ...(n.note ? { note: n.note } : {}) };
+    }),
+    links: drawn,
+  });
+}
 
 // Band centre lines are cubic curves with both control points at the horizontal midpoint. For a horizontal fraction
 // s of the band, the vertical fraction is g(s): solve 1.5t(1-t) + t^3 = s for t, then 3t^2 - 2t^3.

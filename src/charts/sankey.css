@@ -11,6 +11,15 @@
 .lc-sk-hatch-line { stroke: var(--lc-surface); stroke-width: 2; stroke-opacity: 0.75; }
 .lc-sk-legend .lc-sw { width: 16px; height: 12px; }
 .lc-sk-sw-hatch { background-image: repeating-linear-gradient(45deg, transparent 0 3px, var(--lc-surface) 3px 5px); }
+/* Stage layout (layout: "stages"): headed stage columns. Sizes match SIZES in sankey-stages.ts. */
+.lc-sk-panel { fill: none; }
+.lc-sk-panel-alt { fill: var(--lc-ink); fill-opacity: 0.04; }
+.lc-sk-head { font-weight: 700; fill: var(--lc-ink); }
+.lc-sk-note { fill: var(--lc-muted); }
+.lc-sk-wide .lc-sk-lbl { font-size: 13px; } .lc-sk-wide .lc-node-val { font-size: 14px; }
+.lc-sk-wide .lc-sk-lane .lc-node-val { font-size: 16px; } .lc-sk-wide .lc-sk-note { font-size: 12px; }
+.lc-sk-tall .lc-sk-lbl { font-size: 12px; } .lc-sk-tall .lc-node-val { font-size: 13px; }
+.lc-sk-tall .lc-sk-lane .lc-node-val { font-size: 14px; } .lc-sk-tall .lc-sk-note { font-size: 11px; }
 
 /* Hover / focus: a hovered band stays and the rest fade; a hovered node keeps its own bands (data-s / data-t are the
    band's source and target node indices). Node rules exist for the first 40 nodes; beyond that nothing fades. */

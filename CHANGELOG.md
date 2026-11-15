@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.9.0
+- Sankey: opt-in stage layout, `layout: "stages"`. The default layout is untouched: a spec without `layout` renders
+  byte-identical to 0.8.2, and the new node fields are ignored there.
+  - `stages: [{ id, label, note? }]` are fixed columns left to right, each with a header. Every node names its `stage`;
+    `lane: "main"` (one per stage) puts it at the end of its column on one straight, top-aligned lane, and the other
+    nodes (`lane: "side"`, the default) drop below the lane inside the same column, in spec order with one gap.
+  - Labels sit outside the bands and never meet: the header, the value and an optional `note` (a margin, say) above
+    each lane node, a side node's name and value beside it, or under it when the column is narrow or a band leaves its
+    far edge. A node whose label equals its stage label is not named twice; a different name (a loss) is shown under
+    the header. A stage without a lane node keeps its header and shows the stage `note`.
+  - A link joins two lane nodes of different stages, or a lane node and a side node of the same or a later stage; other
+    links are rejected with their path. A band is drawn from the earlier position to the later one whatever the link
+    direction, so a shortfall node that "feeds" a cost in the data still reads left to right.
+  - Under 520px the same structure runs top to bottom (stage headers and lane values in a left gutter, side nodes to
+    the right with one text row each), so a phone never scrolls sideways. The canvas height follows the content;
+    `height`, `align`, `relax` and `order` are not used by this layout.
+  - Tones, the cost hatch, the computed `*`, value boxes, keyboard focus and the description are the same as before.
+
 ## 0.8.2
 - Site only. The library is unchanged: `dist/` is the same as 0.8.1 apart from the version in `package.json`.
 - charts.leeeo.app: every gallery card's spec JSON and each usage snippet under "시작하기" has a 복사 (copy) button.
