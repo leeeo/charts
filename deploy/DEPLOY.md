@@ -64,6 +64,20 @@ style 속성으로 쓰기 때문이다(0.8.0부터 도넛 가운데 글자 크�
 
 ## 롤백
 
+### Local readiness contract correction (not deployed)
+
+- `release.sh` now passes `--wait --wait-timeout 60` to Compose for both activation and rollback.
+  The existing healthcheck must pass before the one loopback HTTP probe runs. No HTTP retry loop was added.
+- The real release runner was exercised locally with synthetic release directories and substituted Docker,
+  identity-check and HTTP boundaries. Before the change, the delayed-readiness case returned 1 and rolled back.
+  With the change, the same case returned 0 and selected the candidate. An unhealthy-candidate case still
+  returned 1 and restored the old path. `bash -n` also passed.
+- This confirms the runner's readiness-ordering defect in the controlled scenario. It does **not** establish
+  why the earlier production connection reset occurred, or prove that production 0.9.0 now starts correctly.
+  No VM commands, deployment retry, configuration changes, commit or push ran in this correction.
+- Reproducer and output references are in
+  `D:/Projects/leeeo-company/.tmp-resume/chart-readiness-proof/` and the existing Obsidian stage-comparison note.
+
 - 이전 릴리스로: `html` 링크를 이전 `releases/...`로 바꾸고 컨테이너를 다시 만든다.
 - 공개 중단: 터널 설정에서 `charts.leeeo.app` 규칙만 지우고 `ingress validate` 후 터널을 재시작한다. 방문자 관문의
   `hosts.json`·`hosts.conf`에서 같은 호스트 한 줄만 지운다. Cloudflare DNS에서 `charts` 레코드만 지운다.

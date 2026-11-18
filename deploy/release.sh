@@ -25,11 +25,11 @@ cp -p nginx.conf "$candidate/nginx.before.conf"
 printf '%s\n' "$previous" > "$candidate/previous.txt"
 ln -s "$candidate/html" html.next
 mv -T html.next html
-if ! docker compose up -d --force-recreate --no-deps web ||
+if ! docker compose up -d --wait --wait-timeout 60 --force-recreate --no-deps web ||
    ! curl -fsS --max-time 15 http://127.0.0.1:8818/ -o /dev/null; then
   ln -s "$previous" html.rollback
   mv -T html.rollback html
-  docker compose up -d --force-recreate --no-deps web
+  docker compose up -d --wait --wait-timeout 60 --force-recreate --no-deps web
   echo "ROLLED_BACK charts" >&2
   exit 1
 fi
