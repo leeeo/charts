@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- Clarify the internal registry and public source-install paths; fix runnable quickstarts and add package discovery
+  metadata. No renderer changes; the existing 0.9.0 registry artifact is unchanged.
+
 ## 0.9.0
 - Sankey: opt-in stage layout, `layout: "stages"`. The default layout is untouched: a spec without `layout` renders
   byte-identical to 0.8.2, and the new node fields are ignored there.

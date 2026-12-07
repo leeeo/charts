@@ -2,9 +2,10 @@
 
 > **English summary.** A framework-agnostic chart core for leeeo apps. A typed JSON spec is validated at the boundary and
 > rendered to a deterministic, accessible SVG string in Node or the browser, with zero runtime dependencies. Entries:
-> `renderChart` (core), `mountChart` (`./dom`) and `<Chart>` (`./react`, optional peer). Chart types: line, area,
-> bar (grouped / stacked / horizontal), donut, sparkline and small multiples. MIT licensed. Not on npm yet; see
-> [docs/INSTALL.md](docs/INSTALL.md) to install. Live gallery: https://charts.leeeo.app
+> `renderChart` (core), `mountChart` (`./dom`) and `<Chart>` (`./react`, optional peer). MIT licensed.
+> Version 0.9.0 is available on the leeeo internal registry; publishing to public npm is on hold.
+> For use outside leeeo, see the [source and tarball installation guide](https://github.com/leeeo/charts/blob/main/docs/INSTALL.md).
+> Live gallery: https://charts.leeeo.app
 
 leeeo 앱에서 함께 쓰는 차트 모듈입니다. JSON 스펙을 받아 SVG 문자열을 돌려줍니다.
 
@@ -94,17 +95,25 @@ leeeo 앱은 만든 방식이 제각각입니다. Next.js·React 앱이 있고, 
 
 ## 설치
 
-아직 공개 npm에는 없습니다. 묶음 파일이나 `dist/` 복사로 설치합니다. 방법은 [docs/INSTALL.md](docs/INSTALL.md)를 보세요.
+- **leeeo 내부 앱:** `@leeeo` 스코프를 내부 npm 레지스트리로 설정한 뒤 `npm install @leeeo/charts@0.9.0`을 실행합니다.
+- **외부 사용자:** 공개 npm 게시는 보류 중입니다. 공개 저장소에서 `v0.9.0`을 빌드해 설치하거나, [데모 갤러리](https://charts.leeeo.app/#gallery)에서 스펙 JSON을 복사해 시작할 수 있습니다. 스펙 JSON은 예제 데이터이며 라이브러리 설치를 대신하지 않습니다.
+
+레지스트리 설정, 묶음 파일 설치와 정적 HTML 예제는 [설치 안내](https://github.com/leeeo/charts/blob/main/docs/INSTALL.md)를 보세요.
 
 ## 빠른 시작
 
-### HTML · 정적 페이지 (`./dom`)
+### 브라우저 · 번들러 사용 (`./dom`)
+
+HTML에 `<div id="visits"></div>`를 두고, 아래 모듈은 요소가 만들어진 뒤 실행합니다.
 
 ```js
 import { mountChart } from '@leeeo/charts/dom';
 import '@leeeo/charts/styles.css';   // 또는 <link rel="stylesheet" href=".../chart.css">
 
-const chart = mountChart(document.querySelector('#visits'), {
+const target = document.querySelector('#visits');
+if (!(target instanceof HTMLElement)) throw new Error('Missing #visits');
+
+const chart = mountChart(target, {
   type: 'line',
   title: '일간 방문자',
   unit: { label: '명', suffix: '명' },
@@ -112,8 +121,7 @@ const chart = mountChart(document.querySelector('#visits'), {
   series: [{ id: 'web', name: '웹', values: [320, null, 310] }],   // null = 빠진 값, 끊김으로 표시
 });
 
-chart.update(nextSpec);   // 스펙 교체
-chart.destroy();          // 정리
+// 이후 스펙을 바꿀 때 chart.update(newSpec), 화면을 제거할 때 chart.destroy()를 호출합니다.
 ```
 
 요소 너비에 맞춰 그리고, 너비가 바뀌면 다시 그립니다. 빌드 도구가 없는 앱은 `dist/` 파일을 앱 안에 복사해 씁니다.
@@ -147,11 +155,19 @@ export function Visits({ spec }) {
 
 ### Node · 빌드 단계 (기본 진입점)
 
+Node 20 이상에서 다음을 `quickstart.mjs`로 저장하고 `node quickstart.mjs`로 실행합니다.
+
 ```js
 import { renderChart } from '@leeeo/charts';
 
-const html = renderChart(spec);                  // HTML 문자열, 같은 스펙이면 같은 문자열
-const wide = renderChart(spec, { width: 720 });  // viewBox 너비 지정
+const spec = {
+  type: 'line',
+  title: '일간 방문자',
+  labels: ['11/03', '11/04', '11/05'],
+  series: [{ id: 'web', name: '웹', values: [320, null, 310] }],
+};
+
+console.log(renderChart(spec, { width: 720 })); // 차트 SVG와 데이터 표가 포함된 HTML
 ```
 
 빌드 단계에서 만든 문자열을 페이지에 그대로 넣으면 스크립트 없이도 차트가 보입니다.
@@ -277,10 +293,6 @@ npm run preview -- <폴더>           # 예제 화면을 390·1440 × 밝게·�
 ```
 
 `examples/index.html`은 `../dist/dom.js`를 불러오므로 파일을 직접 열지 말고 저장소 루트를 정적 서버로 여세요.
-
-## 0.1에 없는 것
-
-CLI·MCP 서버, 산점도·히트맵 등 다른 차트, 시리즈별 선·채움 무늬, 주석, 확대·구간 선택, canvas 출력.
 
 ## 라이선스
 

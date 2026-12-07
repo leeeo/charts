@@ -1,29 +1,65 @@
 # 설치 안내
 
-`@leeeo/charts`는 아직 공개 npm에 올리지 않았습니다. 아래 두 방법 중 하나로 씁니다.
+`@leeeo/charts@0.9.0`은 **leeeo 내부 npm 레지스트리(Verdaccio)** 에 게시되어 있습니다. **공개 npm 게시는 보류 중**이므로 일반 npm 설정에서 바로 설치할 수 없는 것이 정상입니다. 외부에서는 MIT 공개 소스로 빌드할 수 있습니다.
 
-## 1. 묶음 파일
+## 1. leeeo 내부 앱: 사설 레지스트리
+
+내부 네트워크에 연결한 뒤 사용자 `~/.npmrc`에 `@leeeo` 스코프만 내부 레지스트리로 연결합니다. 주소는 팀 내부 설정에서 확인하고 자리표시자를 바꾸세요. 인증이 필요한 환경은 팀의 인증 설정을 따르고 토큰을 저장소에 넣지 마세요.
+
+```ini
+@leeeo:registry=<팀 내부 Verdaccio 레지스트리 URL>
+```
 
 ```bash
-# 이 저장소에서
-npm ci && npm run build && npm pack          # leeeo-charts-0.1.0.tgz 생성
-# 쓰는 앱에서
-npm i ../charts/leeeo-charts-0.1.0.tgz
+# 사용하는 앱에서
+npm install @leeeo/charts@0.9.0
 ```
 
-## 2. 빌드 도구 없는 정적 앱
+## 2. 누구나: 공개 소스에서 묶음 파일 만들기
 
-`npm run build` 후 `dist/`의 `index.js`, `dom.js`, `render.js`, `validate.js`, `format.js`, `types.js`, `chart.css`를
-앱 안(예: `src/vendor/leeeo-charts/`)으로 복사하고 `dom.js`를 모듈로 불러옵니다. 복사한 버전은 앱 쪽 기록에 남깁니다.
+Node.js 20 이상과 npm이 필요합니다.
+
+```bash
+# 앱과 같은 상위 폴더에서
+git clone --branch v0.9.0 --depth 1 https://github.com/leeeo/charts.git
+cd charts
+npm ci
+npm run build
+npm pack  # leeeo-charts-0.9.0.tgz 생성
+```
+
+```bash
+# 사용하는 앱에서
+npm install ../charts/leeeo-charts-0.9.0.tgz
+```
+
+설치 후 [README의 빠른 시작](https://github.com/leeeo/charts#빠른-시작)에서 Node·브라우저·React 예제를 확인하세요. `npm pack`은 빌드를 실행하지 않습니다. 내용을 고쳤다면 다시 빌드한 뒤 묶으세요.
+
+## 3. 빌드 도구 없는 정적 앱
+
+위와 같이 빌드한 뒤 **`dist/` 전체**를 앱 안(예: `vendor/leeeo-charts/`)으로 복사하세요. `dom.js`는 `charts/` 등 다른 파일도 상대 경로로 읽으므로 디렉터리 구조를 그대로 유지하고, 복사한 버전을 앱 쪽에 기록하세요.
+
+아래를 `index.html`로 저장하고 정적 HTTP 서버로 여세요(`file://`로 직접 열지 않음).
 
 ```html
-<link rel="stylesheet" href="./src/vendor/leeeo-charts/chart.css">
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<title>차트 빠른 시작</title>
+<link rel="stylesheet" href="./vendor/leeeo-charts/chart.css">
+<div id="chart"></div>
 <script type="module">
-  import { mountChart } from './src/vendor/leeeo-charts/dom.js';
+  import { mountChart } from './vendor/leeeo-charts/dom.js';
+
+  const spec = {
+    type: 'line',
+    title: '일간 방문자',
+    labels: ['11/03', '11/04', '11/05'],
+    series: [{ id: 'web', name: '웹', values: [320, null, 310] }],
+  };
   mountChart(document.querySelector('#chart'), spec);
 </script>
+</html>
 ```
 
-## 버전
-
-`npm pack`과 게시 전에는 `prepublishOnly`(타입 검사·테스트·빌드)가 돕니다. 버전을 올리면 `CHANGELOG.md`를 먼저 갱신합니다.
+다른 차트를 시작하려면 [공개 데모 갤러리](https://charts.leeeo.app/#gallery)에서 원하는 예제의 스펙 JSON을 복사해 `spec`을 바꾸세요. 데모는 저장소나 내부 레지스트리보다 이전 버전을 표시할 수 있습니다. JSON 원본은 [예제 파일](https://github.com/leeeo/charts/blob/v0.9.0/examples/specs.ts)에서도 확인할 수 있습니다.

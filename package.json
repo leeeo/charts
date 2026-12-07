@@ -1,9 +1,25 @@
 {
   "name": "@leeeo/charts",
   "version": "0.9.0",
-  "description": "Framework-agnostic chart core for leeeo apps: typed JSON spec -> deterministic accessible SVG string. Zero runtime dependencies; optional React adapter.",
+  "description": "Accessible SVG charts from typed JSON. Zero runtime dependencies, with an optional React adapter.",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/leeeo/charts.git"
+  },
+  "homepage": "https://charts.leeeo.app",
+  "bugs": {
+    "url": "https://github.com/leeeo/charts/issues"
+  },
+  "keywords": [
+    "charts",
+    "svg",
+    "accessible",
+    "dataviz",
+    "zero-dependency",
+    "react"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
