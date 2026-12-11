@@ -11,6 +11,7 @@
   --caption: 14px; --small: 15px; --body: 17px; --h3: 18px; --h2: 24px; --h1: 30px;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px; --s10: 40px; --s12: 48px; --s16: 64px;
   --r1: 8px; --r2: 16px; --touch: 44px; --page: 1240px; --focus: 3px;
+  --chart-focus-width: var(--focus);
 }
 :root[data-theme="dark"] {
   color-scheme: dark;

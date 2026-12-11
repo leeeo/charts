@@ -12,6 +12,8 @@
   --lc-s1: var(--chart-1, #3c4dba); --lc-s2: var(--chart-2, #dd5f1d); --lc-s3: var(--chart-3, #2b93a1);
   --lc-s4: var(--chart-4, #943351); --lc-s5: var(--chart-5, #4e2175); --lc-s6: var(--chart-6, #275e08);
   --lc-s7: var(--chart-7, #92865a); --lc-s8: var(--chart-8, #647587);
+  --lc-focus-color: var(--chart-focus-color, var(--lc-ink));
+  --lc-focus-width: var(--chart-focus-width, 3px);
   /* large translucent fills (sankey bands, areas) */
   --lc-band-opacity: 0.22; --lc-area-opacity: 0.14;
   margin: 0; color: var(--lc-ink); font-family: var(--font, system-ui, "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif);
@@ -93,8 +95,16 @@
 .lc-pt { outline: none; cursor: default; }
 .lc-pt:hover .lc-dot, .lc-pt:focus .lc-dot { opacity: 1; }
 .lc-pt:focus .lc-bar, .lc-pt:focus .lc-slice, .lc-pt:hover .lc-bar, .lc-pt:hover .lc-slice { stroke: var(--lc-ink); stroke-width: 2; }
-.lc-pt:focus .lc-dot { stroke: var(--lc-ink); stroke-width: 2; }
-.lc-pt:focus-visible .lc-hit { stroke: var(--lc-ink); stroke-width: 1.5; stroke-dasharray: 3 2; }
+.lc-pt:focus-visible .lc-dot { stroke: var(--lc-ink); stroke-width: 2; }
+/* Keep the ring on the mark's hit shape, not the enclosing group (which includes the tooltip).
+   A non-scaling stroke retains its CSS-pixel width when the SVG is resized. */
+.lc-pt:focus-visible > .lc-hit {
+  stroke: var(--lc-focus-color); stroke-width: var(--lc-focus-width);
+  vector-effect: non-scaling-stroke;
+}
+@media (forced-colors: active) {
+  .lc-pt:focus-visible > .lc-hit { stroke: CanvasText; }
+}
 .lc-tip { display: none; pointer-events: none; }
 .lc-pt:hover .lc-tip, .lc-pt:focus .lc-tip { display: block; }
 .lc-tip rect { fill: var(--lc-ink); } .lc-tip text { fill: var(--lc-surface); font-size: 12px; }

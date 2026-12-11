@@ -1,8 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.9.1
+- Show a solid 3 CSS px keyboard focus ring on SVG data marks with hit shapes, without adding tab stops or changing
+  pointer hover behaviour.
+- Make map attribution at least 12 CSS px by default. Hosts can style these defaults with `--chart-focus-color`,
+  `--chart-focus-width`, `--chart-source-color`, and `--chart-source-size`. Chart specs and rendered markup are unchanged.
 - Clarify the internal registry and public source-install paths; fix runnable quickstarts and add package discovery
-  metadata. No renderer changes; the existing 0.9.0 registry artifact is unchanged.
+  metadata.
 
 ## 0.9.0
 - Sankey: opt-in stage layout, `layout: "stages"`. The default layout is untouched: a spec without `layout` renders
