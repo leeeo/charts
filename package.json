@@ -52,7 +52,10 @@
   "engines": {
     "node": ">=20"
   },
-  "sideEffects": false,
+  "sideEffects": ["*.css"],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
@@ -61,7 +64,9 @@
     "preview": "node scripts/preview.mjs",
     "site": "node site/build.mjs",
     "site:shots": "node site/shots.mjs",
-    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+    "prepublishOnly": "npm run typecheck && npm test && npm run build",
+    "publish:public": "node scripts/publish.mjs public",
+    "publish:private": "node scripts/publish.mjs private"
   },
   "peerDependencies": {
     "react": ">=18"

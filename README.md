@@ -3,11 +3,21 @@
 > **English summary.** A framework-agnostic chart core for leeeo apps. A typed JSON spec is validated at the boundary and
 > rendered to a deterministic, accessible SVG string in Node or the browser, with zero runtime dependencies. Entries:
 > `renderChart` (core), `mountChart` (`./dom`) and `<Chart>` (`./react`, optional peer). MIT licensed.
-> Version 0.9.0 is available on the leeeo internal registry; publishing to public npm is on hold.
+> Version 0.9.1 is prepared for public npm; the first public publish is waiting for npm account setup.
 > For use outside leeeo, see the [source and tarball installation guide](https://github.com/leeeo/charts/blob/main/docs/INSTALL.md).
 > Live gallery: https://charts.leeeo.app
 
 leeeo 앱에서 함께 쓰는 차트 모듈입니다. JSON 스펙을 받아 SVG 문자열을 돌려줍니다.
+
+## Maintenance and support
+
+Maintained by leeeo. Report issues through
+[GitHub Issues](https://github.com/leeeo/charts/issues) and security problems through
+[GitHub security reporting](https://github.com/leeeo/charts/security).
+Responses and releases are best-effort, with no guaranteed schedule.
+During 0.x, minor releases may include breaking changes; check CHANGELOG.md before upgrading.
+Node.js 20 or later is required; the optional React adapter supports React 18 or later.
+Public npm and the private registry use the same version and tarball for each release.
 
 ## 왜 만들었나
 
