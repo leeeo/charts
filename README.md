@@ -3,8 +3,8 @@
 > **English summary.** A framework-agnostic chart core for leeeo apps. A typed JSON spec is validated at the boundary and
 > rendered to a deterministic, accessible SVG string in Node or the browser, with zero runtime dependencies. Entries:
 > `renderChart` (core), `mountChart` (`./dom`) and `<Chart>` (`./react`, optional peer). MIT licensed.
-> Version 0.9.1 is prepared for public npm; the first public publish is waiting for npm account setup.
-> For use outside leeeo, see the [source and tarball installation guide](https://github.com/leeeo/charts/blob/main/docs/INSTALL.md).
+> Install from public npm with `npm install leeeo-charts`.
+> For source builds and static pages, see the [installation guide](https://github.com/leeeo/charts/blob/main/docs/INSTALL.md).
 > Live gallery: https://charts.leeeo.app
 
 leeeo 앱에서 함께 쓰는 차트 모듈입니다. JSON 스펙을 받아 SVG 문자열을 돌려줍니다.
@@ -17,7 +17,7 @@ Maintained by leeeo. Report issues through
 Responses and releases are best-effort, with no guaranteed schedule.
 During 0.x, minor releases may include breaking changes; check CHANGELOG.md before upgrading.
 Node.js 20 or later is required; the optional React adapter supports React 18 or later.
-Public npm and the private registry use the same version and tarball for each release.
+The public npm package and leeeo's private package share the same version and code; only the package name differs.
 
 ## 왜 만들었나
 
@@ -105,8 +105,9 @@ leeeo 앱은 만든 방식이 제각각입니다. Next.js·React 앱이 있고, 
 
 ## 설치
 
-- **leeeo 내부 앱:** `@leeeo` 스코프를 내부 npm 레지스트리로 설정한 뒤 `npm install @leeeo/charts@0.9.0`을 실행합니다.
-- **외부 사용자:** 공개 npm 게시는 보류 중입니다. 공개 저장소에서 `v0.9.0`을 빌드해 설치하거나, [데모 갤러리](https://charts.leeeo.app/#gallery)에서 스펙 JSON을 복사해 시작할 수 있습니다. 스펙 JSON은 예제 데이터이며 라이브러리 설치를 대신하지 않습니다.
+- **공개 npm:** `npm install leeeo-charts`. import 이름도 `leeeo-charts`입니다.
+- **leeeo 내부 앱:** 내부 npm 레지스트리의 같은 버전을 씁니다.
+- **스펙 예제:** [데모 갤러리](https://charts.leeeo.app/#gallery)에서 스펙 JSON을 복사해 시작할 수 있습니다. 스펙 JSON은 예제 데이터이며 라이브러리 설치를 대신하지 않습니다.
 
 레지스트리 설정, 묶음 파일 설치와 정적 HTML 예제는 [설치 안내](https://github.com/leeeo/charts/blob/main/docs/INSTALL.md)를 보세요.
 

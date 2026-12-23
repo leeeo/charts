@@ -1,6 +1,6 @@
 # 설치 안내
 
-`@leeeo/charts@0.9.0`은 **leeeo 내부 npm 레지스트리(Verdaccio)** 에 게시되어 있습니다. **공개 npm 게시는 보류 중**이므로 일반 npm 설정에서 바로 설치할 수 없는 것이 정상입니다. 외부에서는 MIT 공개 소스로 빌드할 수 있습니다.
+공개 npm에서는 `npm install leeeo-charts`로 설치하고, import 이름도 `leeeo-charts`를 씁니다. leeeo 내부 앱은 같은 코드를 내부 레지스트리(Verdaccio)에서 `@leeeo/charts`로 받습니다. 공개 npm의 `@leeeo` 스코프는 이 프로젝트의 것이 아니니, 내부 레지스트리 설정 없이 `@leeeo/charts`를 설치하지 마세요.
 
 ## 1. leeeo 내부 앱: 사설 레지스트리
 

@@ -10,9 +10,8 @@
 3. **사설 레지스트리 게시** — `npm publish`. `prepublishOnly`가 타입 검사·테스트·빌드를 다시 돌린다. 끝나면
    `npm view @leeeo/charts version`과 `npm view @leeeo/charts@<버전> dist.integrity`를 확인해 작업 기록에 남긴다.
    레지스트리 주소와 토큰은 사용자 `~/.npmrc`에만 있고 이 저장소에는 적지 않는다.
-4. **공개 npm** — npm 조직 `leeeo`가 생기고 대표가 공개를 승인한 뒤부터, 같은 버전을
-   `.github/workflows/publish-npm.yml`(provenance 포함, 준비 브랜치 `chore/public-npm-prep-20261113`에 있고 승인 후
-   main에 합친다)로 올린다. **그 전까지는 꺼 둔다.** 저장소 변수
+4. **공개 npm** — 같은 버전을 `leeeo-charts`라는 이름으로 올린다(`docs/PUBLIC-NPM.md`). 첫 발행은 대표 계정으로 하고,
+   그뒤에는 `.github/workflows/publish-npm.yml`(provenance 포함)로 올린다. 저장소 변수
    `NPM_PUBLISH_ENABLED`가 `true`가 아니면 워크플로가 아무것도 올리지 않는다.
 5. **네이버 블로그 초안** — 그 회차 내용을 `leeeo-company/blog/WEEKLY-BLOG.md` 절차대로 초안으로 만든다
    (카테고리 바이브코딩, 임시저장까지만, 발행은 대표).
