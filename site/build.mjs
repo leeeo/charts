@@ -72,7 +72,7 @@ const html = `<!doctype html>
   <main id="main" class="page">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-text">
-        <p class="eyebrow">@leeeo/charts ${esc(pkg.version)}</p>
+        <p class="eyebrow">leeeo-charts ${esc(pkg.version)}</p>
         <h1 id="hero-title">JSON 스펙 하나로<br>어느 앱에서나 같은 차트</h1>
         <p class="lead">leeeo 앱은 React로 만든 것도, 그냥 HTML로 만든 것도 있어요. 이 모듈은 같은 스펙을 받으면 어디서든 같은 SVG를 돌려줘요. 빠진 값은 0이 아니라 끊김으로 그리고, 모든 수치를 표로도 보여 줘요.</p>
         <dl class="facts">
@@ -111,10 +111,11 @@ const html = `<!doctype html>
     </section>
 
     <section class="section" id="start" aria-labelledby="start-title">
-      <div class="section-head"><h2 id="start-title">시작하기</h2><p>아직 공개 npm에는 없어요. 설치 방법은 저장소의 <code>docs/INSTALL.md</code>에 있어요.</p></div>
+      <div class="section-head"><h2 id="start-title">시작하기</h2><p>공개 npm에 올라와 있어요. 아래 명령으로 설치하고, 코드에서는 <code>leeeo-charts</code>라는 이름으로 불러와요.</p></div>
+      <div class="panel code-card install"><h3>설치</h3><pre tabindex="0" aria-label="설치 명령"><code>npm install leeeo-charts</code></pre></div>
       <div class="cols">
-        <div class="panel code-card"><h3>HTML · 정적 페이지</h3><p>요소 너비에 맞춰 그리고, 너비가 바뀌면 다시 그려요.</p><pre tabindex="0" aria-label="HTML 사용 예"><code>${esc(`import { mountChart } from '@leeeo/charts/dom';
-import '@leeeo/charts/styles.css';
+        <div class="panel code-card"><h3>HTML · 정적 페이지</h3><p>요소 너비에 맞춰 그리고, 너비가 바뀌면 다시 그려요.</p><pre tabindex="0" aria-label="HTML 사용 예"><code>${esc(`import { mountChart } from 'leeeo-charts/dom';
+import 'leeeo-charts/styles.css';
 
 const chart = mountChart(document.querySelector('#visits'), {
   type: 'line',
@@ -124,13 +125,13 @@ const chart = mountChart(document.querySelector('#visits'), {
   series: [{ id: 'web', name: '웹', values: [320, null, 310] }],
 });
 // chart.update(nextSpec); chart.destroy();`)}</code></pre></div>
-        <div class="panel code-card"><h3>React · Next.js</h3><p>서버 렌더링도 돼요. 결과 마크업은 HTML 방식과 같아요.</p><pre tabindex="0" aria-label="React 사용 예"><code>${esc(`import { Chart } from '@leeeo/charts/react';
-import '@leeeo/charts/styles.css';
+        <div class="panel code-card"><h3>React · Next.js</h3><p>서버 렌더링도 돼요. 결과 마크업은 HTML 방식과 같아요.</p><pre tabindex="0" aria-label="React 사용 예"><code>${esc(`import { Chart } from 'leeeo-charts/react';
+import 'leeeo-charts/styles.css';
 
 export function Visits({ spec }) {
   return <Chart spec={spec} width={480} />;
 }`)}</code></pre></div>
-        <div class="panel code-card"><h3>빌드 단계 · Node</h3><p>문자열을 받아 페이지에 그대로 넣으면 돼요. 스크립트 없이도 보여요.</p><pre tabindex="0" aria-label="Node 사용 예"><code>${esc(`import { renderChart } from '@leeeo/charts';
+        <div class="panel code-card"><h3>빌드 단계 · Node</h3><p>문자열을 받아 페이지에 그대로 넣으면 돼요. 스크립트 없이도 보여요.</p><pre tabindex="0" aria-label="Node 사용 예"><code>${esc(`import { renderChart } from 'leeeo-charts';
 
 const html = renderChart(spec);          // 같은 스펙이면 같은 문자열
 const wide = renderChart(spec, { width: 720 });`)}</code></pre></div>
@@ -163,7 +164,7 @@ const wide = renderChart(spec, { width: 720 });`)}</code></pre></div>
     </section>
   </main>
   <footer class="site-footer">
-    <div class="footer-note"><p>@leeeo/charts ${esc(pkg.version)} · MIT · 이 페이지는 분석 도구를 쓰지 않아요.</p></div>
+    <div class="footer-note"><p>leeeo-charts ${esc(pkg.version)} · MIT · 이 페이지는 분석 도구를 쓰지 않아요.</p></div>
     <nav class="leeeo-chrome leeeo-footer" aria-label="운영 정보"><a href="https://leeeo.app/">© 2026 leeeo</a><a href="https://leeeo.app/">leeeo의 다른 앱</a><a href="mailto:hello@leeeo.app">문의 hello@leeeo.app</a></nav>
   </footer>
 </body>
