@@ -1,6 +1,6 @@
 {
   "name": "@leeeo/charts",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "description": "Accessible SVG charts from typed JSON. Zero runtime dependencies, with an optional React adapter.",
   "type": "module",
   "license": "MIT",
@@ -56,7 +56,9 @@
   "engines": {
     "node": ">=20"
   },
-  "sideEffects": ["*.css"],
+  "sideEffects": [
+    "*.css"
+  ],
   "publishConfig": {
     "access": "public"
   },

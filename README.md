@@ -194,7 +194,8 @@ addEventListener('popstate', () => chart.update(specFor(new URLSearchParams(loca
 ```
 
 서버에서 그린 마크업이 이미 있으면 다시 그리지 않도록 `attachChart(el, { onCenter })`(`./dom`)를, React에서는
-`import { LiveChart } from 'leeeo-charts/react-live'`(`<LiveChart spec={spec} width={840} onCenter={...} />`, 클라이언트 컴포넌트)를 씁니다.
+`import { LiveChart } from 'leeeo-charts/react-live'`(`<LiveChart spec={spec} width={840} onCenter={...} />`, 클라이언트 컴포넌트)를 씁니다. 주소가 바뀌면 페이지째 다시 만들어지는 Next.js App Router에서는
+`keep="이름"`을 주면 새 그래프가 이전 그림에서 출발해 옮겨 갑니다(초점도 고른 회사에 머묾).
 `mountChart`는 요소 너비로 다시 그리므로, 서버 화면과 폭을 맞추려면 `attachChart`나 `LiveChart`가 맞습니다.
 시험 페이지: `examples/relationship-motion/`(`npm run build` → `node examples/relationship-motion/build.mjs` → `node examples/relationship-motion/serve.mjs`).
 

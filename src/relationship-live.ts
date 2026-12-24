@@ -83,6 +83,21 @@ export function createLive(el: HTMLElement, options: LiveOptions = {}): Live {
     box.innerHTML = detailHtml(detail(f, t)) + (go && t && 'node' in t ? `<p class="lc-rel-hint">${words.hint}</p><button type="button" class="lc-rel-go" data-rel-go="${t.node.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)}">${words.button}</button>` : '');
   }
 
+  /** Stack every possible detail in one invisible grid cell, so the box is as tall as the longest and choosing never shifts the page. */
+  function reserve(f: HTMLElement): void {
+    const wrap = f.querySelector('.lc-rel-dwrap');
+    if (!wrap) return;
+    wrap.querySelector('.lc-rel-sizer')?.remove();
+    const words = GO[f.lang === 'en' ? 'en' : 'ko'], centre = centerOf(f);
+    const go = options.onCenter ? `<p class="lc-rel-hint">${words.hint}</p><span class="lc-rel-go-size">${words.button}</span>` : '';
+    const sizer = wrap.ownerDocument.createElement('div');
+    sizer.className = 'lc-rel-sizer';
+    sizer.setAttribute('aria-hidden', 'true');
+    sizer.innerHTML = nodesOf(f).map(n => `<div>${detailHtml(detail(f, { node: n.dataset.relId ?? '' }))}${n.dataset.relId === centre ? '' : go}</div>`)
+      .concat(edgesOf(f).map((_, i) => `<div>${detailHtml(detail(f, { edge: i }))}</div>`)).join('');
+    wrap.append(sizer);
+  }
+
   function requestCenter(id: string): void {
     const f = fig();
     if (!f || !options.onCenter) return;
@@ -236,6 +251,7 @@ export function createLive(el: HTMLElement, options: LiveOptions = {}): Live {
     hover = focus = pinned = null; shown = '';
     apply('focus');
     const f = fig(), r = f?.getBoundingClientRect();
+    if (f) reserve(f);
     if (f && r && (r.bottom <= 0 || r.top >= win.innerHeight)) enter(f);
   }
 
@@ -252,6 +268,7 @@ export function createLive(el: HTMLElement, options: LiveOptions = {}): Live {
       el.innerHTML = html; last = html;
       hover = focus = null; pinned = keep; shown = '';
       const g = fig();
+      if (g) reserve(g);
       if (g && how === 'init') enter(g);
       if (g && old) glide(g, old);
       apply('focus');

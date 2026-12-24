@@ -307,8 +307,58 @@ if (!only || only === 'cpu') {
   }
 }
 
+
+// 7. Choosing a company must not select its name (double click) and must not move what is below the graph.
+if (!only || only === 'shift') {
+  report.shift = { selection: {}, rows: 0, worst: { delta: 0 }, cls: 0 };
+  for (const width of [390, 1440]) {
+    const { ctx, page } = await open(width, 'light', 'no-preference', '');
+    const sel = width === 390 ? '#compact' : '#wide';
+    await page.evaluate(() => window.__idle());
+    // text selection: the drawing resists it, the text detail does not
+    const circle = page.locator(sel + ' [data-rel-id="006400"] .lc-rel-node');
+    await circle.dblclick();
+    const drawing = await page.evaluate(() => ({ text: String(getSelection()), css: getComputedStyle(document.querySelector('figure.lc-rel-i svg')).userSelect }));
+    await page.locator(sel + ' .lc-rel-dt').first().dblclick({ position: { x: 8, y: 8 } });
+    const detail = await page.evaluate(() => ({ text: String(getSelection()), css: getComputedStyle(document.querySelector('figure.lc-rel-i .lc-rel-detail')).userSelect }));
+    report.shift.selection[width] = { drawing, detail };
+    if (drawing.text !== '' || drawing.css !== 'none' || !/\S/.test(detail.text) || detail.css === 'none') problem(`selection ${width} ${JSON.stringify({ drawing, detail })}`);
+    // layout shift on every company of every view
+    const measure = () => page.evaluate(() => ({ h: document.documentElement.scrollHeight, y: document.getElementById('tables').getBoundingClientRect().top + scrollY, cls: window.__cls }));
+    for (const hops of [1, 2]) for (const code of CODES) {
+      await page.evaluate(([c, h]) => window.__go(c, h), [code, hops]);
+      await page.evaluate(() => window.__idle());
+      await page.evaluate((s) => document.querySelector(s + ' figure').scrollIntoView({ block: 'center' }), sel);
+      const ids = await page.evaluate((s) => Array.from(document.querySelectorAll(s + ' [data-rel-id]'), (n) => n.dataset.relId), sel);
+      const base = await measure();
+      for (const id of ids) {
+        const box = await page.locator(sel + ` [data-rel-id="${id}"] .lc-rel-node`).boundingBox();
+        const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+        await page.mouse.move(at.x, at.y);
+        await page.waitForTimeout(220);
+        const hover = await measure();
+        await page.mouse.click(at.x, at.y);
+        await page.waitForTimeout(220);
+        const pinned = await measure();
+        await page.keyboard.press('Escape');
+        await page.mouse.move(2, 2);
+        await page.waitForTimeout(220);
+        const back = await measure();
+        report.shift.rows++;
+        for (const [name, m] of [['hover', hover], ['pinned', pinned], ['released', back]]) {
+          const delta = Math.max(Math.abs(m.y - base.y), Math.abs(m.h - base.h));
+          if (delta > report.shift.worst.delta) report.shift.worst = { delta: +delta.toFixed(2), width, hops, code, id, state: name };
+        }
+        report.shift.cls = Math.max(report.shift.cls, hover.cls - base.cls, pinned.cls - base.cls, back.cls - base.cls);
+      }
+    }
+    await ctx.close();
+  }
+  if (report.shift.worst.delta > 0.5) problem(`layout shift ${JSON.stringify(report.shift.worst)}`);
+}
+
 await browser.close();
 server.kill();
 writeFileSync(`${out}/report.json`, JSON.stringify(report, null, 1));
-console.log(JSON.stringify({ problems: report.problems, matrixSummary: report.matrixSummary, entrance: report.entrance, centre: report.centre?.frames, focus: report.centre?.focus && Object.fromEntries(Object.entries(report.centre.focus).map(([k, v]) => [k, v.after?.focus])), cpu: report.cpu }, null, 1));
+console.log(JSON.stringify({ problems: report.problems, shift: report.shift, matrixSummary: report.matrixSummary, entrance: report.entrance, centre: report.centre?.frames, focus: report.centre?.focus && Object.fromEntries(Object.entries(report.centre.focus).map(([k, v]) => [k, v.after?.focus])), cpu: report.cpu }, null, 1));
 process.exit(report.problems.length ? 1 : 0);

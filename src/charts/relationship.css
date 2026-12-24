@@ -11,6 +11,8 @@
 .lc-rel-point:focus-visible .lc-rel-node, .lc-rel-edge:focus-visible .lc-rel-line { stroke-width: 4; }
 /* interactive graphs (spec.interactive): emphasis, text detail, change of centre. Static output is untouched. */
 .lc-rel-i .lc-rel-point { cursor: pointer; outline: none; }
+/* A quick double click or tap on a company must not select its name. Only the drawing: the text detail stays selectable. */
+.lc-rel-i .lc-svg { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 /* The text detail below the graph carries the same words, so the value box (which covers neighbouring names) is not used. */
 .lc-rel-i .lc-pt:hover .lc-tip, .lc-rel-i .lc-pt:focus .lc-tip { display: none; }
 .lc-rel-i .lc-rel-node { transform-box: fill-box; transform-origin: center; }
@@ -23,12 +25,17 @@
 .lc-rel-on .lc-rel-point.is-dim .lc-rel-node { opacity: 0.7; }
 .lc-rel-on .lc-rel-point.is-strong .lc-rel-node { stroke-width: 3.5; }
 .lc-rel-i .lc-rel-point[aria-pressed="true"] .lc-rel-node { stroke-width: 4.5; }
-.lc-rel-detail { margin-top: 8px; min-height: 8.5em; color: var(--lc-ink); font-size: 0.8125rem; line-height: 1.45; overflow-wrap: anywhere; }
+/* The detail box is as tall as the longest detail of any company (the browser binding stacks them invisibly in the same cell), so choosing a company never moves what is below. */
+.lc-rel-dwrap { display: grid; margin-top: 8px; }
+.lc-rel-dwrap > * { grid-area: 1 / 1; min-width: 0; }
+.lc-rel-sizer { display: grid; visibility: hidden; pointer-events: none; -webkit-user-select: none; user-select: none; }
+.lc-rel-sizer > * { grid-area: 1 / 1; }
+.lc-rel-detail { min-height: 8.5em; color: var(--lc-ink); font-size: 0.8125rem; line-height: 1.45; overflow-wrap: anywhere; }
 .lc-rel-dt { margin: 0 0 4px; font-weight: 650; }
 .lc-rel-dl { margin: 0; padding-left: 1.1em; }
 .lc-rel-hint { margin: 6px 0 0; color: var(--lc-muted); }
-.lc-rel-go {
-  min-height: 44px; margin-top: 8px; padding: 0 14px; border: 1px solid currentColor; border-radius: 6px;
+.lc-rel-go, .lc-rel-go-size {
+  display: inline-block; min-height: 44px; line-height: 42px; margin-top: 8px; padding: 0 14px; border: 1px solid currentColor; border-radius: 6px;
   background: transparent; color: var(--lc-ink); font: inherit; cursor: pointer;
 }
 .lc-rel-go:focus-visible { outline: var(--lc-focus-width, 3px) solid var(--lc-focus-color, var(--lc-ink)); outline-offset: 2px; }

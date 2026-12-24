@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.10.0 (proposed, not released)
+## 0.10.0
 - New chart type `relationship`: one company in the centre with its ownership, supply-contract and same-industry links
   within two steps (README, "스펙"). It existed only on the local branch `feat/stock-relationships-20261208` and in the
   stock wiki's vendored 0.9.0 build; this release carries that branch's chart files (`src/charts/relationship.*`,
@@ -19,16 +19,23 @@
     `onCenter({ id, previous })` and a bubbling `lc-relationship-center` event report the reader's request; the library
     never changes the address, so the host can push history, redraw its own tables from the same request and render the
     next spec. Focus stays on the chosen company, also after the back button.
+  - A quick double click or tap on a company no longer selects its name (`user-select: none` on the drawing only; the
+    text detail stays selectable). Choosing a company never moves what is below: the detail box is as tall as the
+    longest detail of any company (all of them are stacked invisibly in one grid cell by the browser binding), so
+    the page does not jump. Measured over 124 company choices at 390 and 1440 px: worst shift 0 px (121 px before).
   - `prefers-reduced-motion: reduce` (or `motion: 'off'`) removes every movement; emphasis and text are identical.
   - `entrance: true` (off by default, decoration only): the links draw once, ownership then supply then industry, in about
     0.8 s the first time the figure scrolls into view. Names and layout are not touched.
   - No runtime dependency, no inline script or style, no `eval` (works under `script-src 'self'; style-src 'self'`).
 - API: `mountChart(el, spec, { motion?, entrance?, onCenter? })` (`./dom`), new `attachChart(el, options)` for markup rendered
   on the server (no redraw, so nothing moves on hydration), `createCharts(...).mountChart(el, spec, options)`, and the
-  client component `LiveChart` at `leeeo-charts/react-live`.
-- Size (esbuild 0.25 minify, per file): render side +3.2 KB (1.5 KB gzip), browser binding 8.6 KB (3.5 KB gzip, `./dom` only,
-  of which about 1 KB is the optional entrance), React wrapper 0.6 KB, CSS +1.5 KB (+0.4 KB gzip). The whole `.` bundle
-  grows from 274.3 KB to 282.5 KB raw (100.3 to 103.5 KB gzip), mostly the relationship chart itself.
+  client component `LiveChart` at `leeeo-charts/react-live`. Its `keep` prop carries the picture across a remount (the
+  Next.js App Router remounts a page when a route parameter changes), so the next company's graph glides from the previous
+  one instead of being swapped, and focus stays on the chosen company.
+- Size (esbuild 0.25 minify, per file): render side +3.2 KB (1.5 KB gzip), browser binding 9.2 KB (3.7 KB gzip, `./dom` only,
+  of which about 1 KB is the optional entrance), React wrapper 1.3 KB (0.7 KB gzip), CSS +1.9 KB (+0.55 KB gzip). The `.` bundle
+  grows from 274.3 KB to 282.5 KB raw (100.3 to 103.5 KB gzip), `./dom` from 274.6 KB to 293.0 KB (100.4 to 107.5 KB gzip); most
+  of that is the relationship chart itself.
 - Gallery: one `relationship-live` example. Prototype page: `examples/relationship-motion/` (with its browser check).
 
 ## 0.9.1

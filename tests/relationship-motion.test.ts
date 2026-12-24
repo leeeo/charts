@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { renderChart, validateSpec, type RelationshipSpec } from '../src/index.ts';
 import { TIMING, edgeKey, emphasize, entrancePlan, motionMode, relationshipText, transitionPlan, type Kind } from '../src/charts/relationship-motion.ts';
@@ -78,7 +79,7 @@ test('interactive output is complete without JavaScript and ready for the browse
   assert.equal((html.match(/tabindex="0"/g) ?? []).length, 4, 'one tab stop per company, none per link');
   assert.equal((html.match(/class="lc-hit"/g) ?? []).length, 4);
   assert.match(html, /aria-pressed="false"/);
-  assert.match(html, /<div class="lc-rel-detail" aria-live="polite" aria-atomic="true"><p class="lc-rel-dt">A · 연결 자산총계 \(원\): 80<\/p>/);
+  assert.match(html, /<div class="lc-rel-dwrap"><div class="lc-rel-detail" aria-live="polite" aria-atomic="true"><p class="lc-rel-dt">A · 연결 자산총계 \(원\): 80<\/p>/);
   assert.match(html, /<li>A → C · 공급계약 · 공급계약 공시 10건<\/li>/);
   assert.doesNotMatch(html, /<[^>]+ style=/, 'no inline style attributes, strict CSP friendly');
   assert.doesNotMatch(html, /<script|javascript:|on[a-z]+=/);
@@ -96,4 +97,13 @@ test('interactive must be a boolean', () => {
   assert.throws(() => validateSpec({ ...spec, interactive: 'yes' }), /interactive/);
   assert.equal((validateSpec({ ...spec, interactive: true }) as unknown as RelationshipSpec).interactive, true);
   assert.equal('interactive' in validateSpec({ ...spec, interactive: false }), false);
+});
+
+test('the drawing cannot be text-selected by a double click, the text detail still can', () => {
+  const css = readFileSync(new URL('../src/charts/relationship.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rule = (selector: string): string => css.split('}').find(block => block.trim().startsWith(selector)) ?? '';
+  assert.match(rule('.lc-rel-i .lc-svg'), /user-select:\s*none/);
+  assert.match(rule('.lc-rel-i .lc-svg'), /-webkit-user-select:\s*none/);
+  assert.doesNotMatch(rule('.lc-rel-detail'), /user-select/);
+  assert.doesNotMatch(rule('.lc-rel-dt'), /user-select/);
 });

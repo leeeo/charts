@@ -210,7 +210,7 @@ export const plugin = definePlugin<RelationshipSpec>({
       spec.legend === false ? '' : legend(names.flatMap((name, i) => spec.links.some(e => e.kind === kinds[i]) ? [{ name, idx: i }] : [])),
       wrapTable(spec.table ?? 'details', t, edgeTable + nodeTable), live ? { cls: 'lc-rel-i' } : {});
     if (!live) return figure;
-    const detail = `<div class="lc-rel-detail" aria-live="polite" aria-atomic="true">${detailHtml(words.node(spec.center))}</div>`;
+    const detail = `<div class="lc-rel-dwrap"><div class="lc-rel-detail" aria-live="polite" aria-atomic="true">${detailHtml(words.node(spec.center))}</div></div>`;
     return figure.replace(' role="img" aria-labelledby=', () => ' role="group" aria-labelledby=').replace('</svg>', () => `</svg>${detail}`);
   },
 });
