@@ -23,13 +23,19 @@ test ! -e "$candidate/previous.txt"
 cp -p compose.yaml "$candidate/compose.before.yaml"
 cp -p nginx.conf "$candidate/nginx.before.conf"
 printf '%s\n' "$previous" > "$candidate/previous.txt"
+# Docker's port proxy accepts on 8818 before nginx finishes its entrypoint, so a probe right after `up` is reset
+# (curl 56). Wait for the container healthcheck instead of probing once; the curl stays as the final check.
+up() { docker compose up -d --force-recreate --no-deps --wait --wait-timeout 60 web; }
+probe() { curl -fsS --max-time 15 http://127.0.0.1:8818/ -o /dev/null; }
 ln -s "$candidate/html" html.next
 mv -T html.next html
-if ! docker compose up -d --force-recreate --no-deps web ||
-   ! curl -fsS --max-time 15 http://127.0.0.1:8818/ -o /dev/null; then
+if ! up || ! probe; then
   ln -s "$previous" html.rollback
   mv -T html.rollback html
-  docker compose up -d --force-recreate --no-deps web
+  if ! up || ! probe; then
+    echo "ROLLBACK_FAILED charts: previous release did not become healthy" >&2
+    exit 2
+  fi
   echo "ROLLED_BACK charts" >&2
   exit 1
 fi

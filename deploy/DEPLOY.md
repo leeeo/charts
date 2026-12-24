@@ -12,7 +12,7 @@
 3. 이 폴더의 `release.sh`를 VM에 올리고 `sh release.sh <릴리스명>`으로 활성화한다.
    러너는 공유 배포 잠금 안에서 manifest와 전체 출하물 신원 검사를 통과한 뒤 설정 파일과 이전 경로를
    릴리스 폴더에 보관하고 `html` 링크를 바꾼다. Docker bind mount 갱신을 위해 컨테이너를 다시 만들며,
-   재생성 또는 loopback 확인 실패 시 이전 링크와 컨테이너를 복구한다.
+   컨테이너가 healthy가 될 때까지 기다린 뒤(`--wait`, 최대 60초) loopback을 확인하며, 실패하면 이전 링크와 컨테이너를 복구한다. 복구한 컨테이너도 healthy가 되지 않으면 `ROLLBACK_FAILED`로 종료 코드 2를 낸다.
 4. 공개 주소에서 응답 헤더·CSP·없는 경로 404·POST 405와 390·1440 밝게·어둡게 콘솔 오류 0을 확인한다.
 
 ## CSP
@@ -54,13 +54,28 @@ style 속성으로 쓰기 때문이다(0.8.0부터 도넛 가운데 글자 크�
 - Activation did not complete: immediately after Compose reported Started, the loopback probe failed with
   `curl: (56) Recv failure: Connection reset by peer`. The runner restored the previous symlink and recreated the
   previous container, then exited 1 with `ROLLED_BACK charts`. No second deployment was attempted.
-  The reset's underlying cause has not been established; container startup readiness needs investigation
-  before another release. The saved release directory is retained as evidence and must not be reused blindly.
+  The cause was established on 2026-12-24 (entry below): the probe ran before nginx was ready. The saved release directory is retained as evidence and must not be reused blindly.
 - Restored production is `20261114-ieo-copy-cb2b594` (0.8.2), container healthy, configuration hashes unchanged.
   Public GET 200, missing path and `.env` 404, POST 405, CSP/HSTS/nosniff/DENY retained.
   Edge at 390 (DPR 3) and 1440 in both themes confirmed 0.8.2, no horizontal overflow or console errors.
   **Production 0.9.0 and its stages behavior remain unverified.** There is no dedicated stages gallery example
   in the 57-example build; the new opt-in API is covered by the package tests.
+
+## 2026-12-24 release.sh readiness fix (public npm install guidance release)
+
+- Cause of the 11-15 and 12-24 `ROLLED_BACK charts` runs: `release.sh` probed loopback with one `curl` right after
+  `docker compose up -d --force-recreate`. Docker's port proxy accepts on 127.0.0.1:8818 before nginx finishes its
+  entrypoint, so the first connection is reset (`curl: (56) Recv failure: Connection reset by peer`). The candidate files
+  were never the problem: the manifest and identity checks passed both times.
+- Evidence: on the VM a throwaway container (same image, candidate html mounted read-only, port 18818, removed afterwards)
+  failed the immediate curl with the same error in 3 of 3 starts, answered 200 about 0.3-0.45 s later and reported
+  healthy after about 5.7 s. Production stayed healthy.
+- Fix: `up()` now runs `docker compose up -d --force-recreate --no-deps --wait --wait-timeout 60 web` (Compose 2.40.3 on
+  the VM supports it) in both the release and the rollback branch, the final `curl` stays, no fixed sleep, and a rollback
+  that does not become healthy exits 2 with `ROLLBACK_FAILED`.
+- Tested against a scratch directory, container and port 18819 (production untouched): good candidate `DEPLOYED` exit 0;
+  unhealthy candidate `ROLLED_BACK` exit 1 with the previous link serving; unhealthy candidate and unhealthy previous
+  `ROLLBACK_FAILED` exit 2.
 
 ## 롤백
 

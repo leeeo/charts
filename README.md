@@ -1,4 +1,4 @@
-# @leeeo/charts
+# leeeo-charts
 
 > **English summary.** A framework-agnostic chart core for leeeo apps. A typed JSON spec is validated at the boundary and
 > rendered to a deterministic, accessible SVG string in Node or the browser, with zero runtime dependencies. Entries:
@@ -106,7 +106,7 @@ leeeo 앱은 만든 방식이 제각각입니다. Next.js·React 앱이 있고, 
 ## 설치
 
 - **공개 npm:** `npm install leeeo-charts`. import 이름도 `leeeo-charts`입니다.
-- **leeeo 내부 앱:** 내부 npm 레지스트리의 같은 버전을 씁니다.
+- **leeeo 내부 앱:** 내부 npm 레지스트리의 같은 버전을 `@leeeo/charts`라는 이름으로 씁니다. 이 이름은 내부 레지스트리에만 있고 공개 npm에는 없으니, 위 예제의 `leeeo-charts`를 `@leeeo/charts`로 바꿔 import하세요.
 - **스펙 예제:** [데모 갤러리](https://charts.leeeo.app/#gallery)에서 스펙 JSON을 복사해 시작할 수 있습니다. 스펙 JSON은 예제 데이터이며 라이브러리 설치를 대신하지 않습니다.
 
 레지스트리 설정, 묶음 파일 설치와 정적 HTML 예제는 [설치 안내](https://github.com/leeeo/charts/blob/main/docs/INSTALL.md)를 보세요.
@@ -118,8 +118,8 @@ leeeo 앱은 만든 방식이 제각각입니다. Next.js·React 앱이 있고, 
 HTML에 `<div id="visits"></div>`를 두고, 아래 모듈은 요소가 만들어진 뒤 실행합니다.
 
 ```js
-import { mountChart } from '@leeeo/charts/dom';
-import '@leeeo/charts/styles.css';   // 또는 <link rel="stylesheet" href=".../chart.css">
+import { mountChart } from 'leeeo-charts/dom';
+import 'leeeo-charts/styles.css';   // 또는 <link rel="stylesheet" href=".../chart.css">
 
 const target = document.querySelector('#visits');
 if (!(target instanceof HTMLElement)) throw new Error('Missing #visits');
@@ -140,9 +140,9 @@ const chart = mountChart(target, {
 ### 필요한 종류만 묶기 (`./core` + `./charts/<type>`, 0.5.0)
 
 ```js
-import { createCharts } from '@leeeo/charts/core';
-import { plugin as sankey } from '@leeeo/charts/charts/sankey';
-import { plugin as combo } from '@leeeo/charts/charts/combo';
+import { createCharts } from 'leeeo-charts/core';
+import { plugin as sankey } from 'leeeo-charts/charts/sankey';
+import { plugin as combo } from 'leeeo-charts/charts/combo';
 
 const { mountChart, renderChart } = createCharts([sankey, combo]);
 ```
@@ -154,8 +154,8 @@ const { mountChart, renderChart } = createCharts([sankey, combo]);
 ### React · Next.js (`./react`)
 
 ```jsx
-import { Chart } from '@leeeo/charts/react';
-import '@leeeo/charts/styles.css';
+import { Chart } from 'leeeo-charts/react';
+import 'leeeo-charts/styles.css';
 
 export function Visits({ spec }) {
   return <Chart spec={spec} width={480} />;
@@ -169,7 +169,7 @@ export function Visits({ spec }) {
 Node 20 이상에서 다음을 `quickstart.mjs`로 저장하고 `node quickstart.mjs`로 실행합니다.
 
 ```js
-import { renderChart } from '@leeeo/charts';
+import { renderChart } from 'leeeo-charts';
 
 const spec = {
   type: 'line',
