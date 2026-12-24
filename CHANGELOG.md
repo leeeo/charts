@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased (proposal)
+- New entries `./core-dom` (`attachChart(el, charts, options)`) and `./core-react-live` (`<LiveChart charts={charts} .../>`) take the
+  renderer made by `createCharts([...])`. A page that only shows the relationship graph no longer ships all 48 chart types:
+  `./dom` and `./react-live` reach the complete registry through `render.js`, which no bundler can drop. Output and
+  behaviour are identical; existing imports and calls are unchanged (they now share `attachWith` / `LiveChartWith` with
+  the new entries). Sha256 of all gallery specs at 340 and 840 px is the same as 0.10.0.
+
 ## 0.10.0
 - New chart type `relationship`: one company in the centre with its ownership, supply-contract and same-industry links
   within two steps (README, "스펙"). It existed only on the local branch `feat/stock-relationships-20261208` and in the
