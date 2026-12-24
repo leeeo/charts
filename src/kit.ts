@@ -105,8 +105,8 @@ export function tip(ctx: Ctx, text: string, ax: number, ay: number): string {
 }
 
 /** A keyboard-focusable mark group: `inner` is the visible shape(s), the value box is added from `label` at (ax, ay). */
-export function focusable(ctx: Ctx, cls: string, label: string, inner: string, ax: number, ay: number): string {
-  return `<g class="lc-pt ${cls}" tabindex="0" aria-label="${esc(label)}">${inner}${tip(ctx, label, ax, ay)}</g>`;
+export function focusable(ctx: Ctx, cls: string, label: string, inner: string, ax: number, ay: number, attrs = ''): string {
+  return `<g class="lc-pt ${cls}" tabindex="0" aria-label="${esc(label)}"${attrs}>${inner}${tip(ctx, label, ax, ay)}</g>`;
 }
 
 export interface LegendItem { name: string; idx: number; color?: string; quality?: string; extra?: string }

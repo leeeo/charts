@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.10.0 (proposed, not released)
+- New chart type `relationship`: one company in the centre with its ownership, supply-contract and same-industry links
+  within two steps (README, "스펙"). It existed only on the local branch `feat/stock-relationships-20261208` and in the
+  stock wiki's vendored 0.9.0 build; this release carries that branch's chart files (`src/charts/relationship.*`,
+  its test) and nothing else of it.
+- Opt-in motion for it, `interactive: true` in the spec. Without the field the output is the same string as before, and
+  every other chart type renders byte-identical to 0.9.1 (sha256 of all 57 gallery specs at 340 and 840 px, 0 differences).
+  - The server markup stays complete without JavaScript: every link and name plus a text detail of the centre's links.
+    With the field it also carries `data-rel-*` hooks, `aria-pressed` company buttons (one tab stop per company, none per
+    link), a 44 px hit circle per company, and the detail text; the SVG becomes `role="group"`. The value-box tooltip is
+    hidden because the detail text says the same without covering neighbouring names.
+  - Hover, focus or tap on a company (or a link) keeps its links strong and dims the rest by line weight and outline as
+    well as opacity; dimmed marks keep at least 3:1 against the surface (measured 3.5 light, 4.7 dark). The detail names
+    the links with their share or filing count as text in a polite live region (pointer hover alone does not announce).
+  - Change of centre: pass the next spec to `update()`. Companies glide, links morph, newcomers and leavers fade, and the
+    names come back once nothing moves (about 0.5 s; 0 frames with overlapping names in the checked matrix).
+    `onCenter({ id, previous })` and a bubbling `lc-relationship-center` event report the reader's request; the library
+    never changes the address, so the host can push history, redraw its own tables from the same request and render the
+    next spec. Focus stays on the chosen company, also after the back button.
+  - `prefers-reduced-motion: reduce` (or `motion: 'off'`) removes every movement; emphasis and text are identical.
+  - `entrance: true` (off by default, decoration only): the links draw once, ownership then supply then industry, in about
+    0.8 s the first time the figure scrolls into view. Names and layout are not touched.
+  - No runtime dependency, no inline script or style, no `eval` (works under `script-src 'self'; style-src 'self'`).
+- API: `mountChart(el, spec, { motion?, entrance?, onCenter? })` (`./dom`), new `attachChart(el, options)` for markup rendered
+  on the server (no redraw, so nothing moves on hydration), `createCharts(...).mountChart(el, spec, options)`, and the
+  client component `LiveChart` at `leeeo-charts/react-live`.
+- Size (esbuild 0.25 minify, per file): render side +3.2 KB (1.5 KB gzip), browser binding 8.6 KB (3.5 KB gzip, `./dom` only,
+  of which about 1 KB is the optional entrance), React wrapper 0.6 KB, CSS +1.5 KB (+0.4 KB gzip). The whole `.` bundle
+  grows from 274.3 KB to 282.5 KB raw (100.3 to 103.5 KB gzip), mostly the relationship chart itself.
+- Gallery: one `relationship-live` example. Prototype page: `examples/relationship-motion/` (with its browser check).
+
 ## 0.9.1
 - Show a solid 3 CSS px keyboard focus ring on SVG data marks with hit shapes, without adding tab stops or changing
   pointer hover behaviour.

@@ -7,20 +7,20 @@ import type { ChartSpec } from './types.ts';
 import type { ChartPlugin } from './plugin.ts';
 import { validateWith } from './validate-core.ts';
 import { type RenderOptions, renderWith } from './render-core.ts';
-import { type Mounted, mountWith } from './mount.ts';
+import { type MountOptions, type Mounted, mountWith } from './mount.ts';
 
 export { ChartSpecError } from './check.ts';
 export { niceTicks, makeFmt } from './format.ts';
 export type { ChartPlugin } from './plugin.ts';
 export type { RenderOptions } from './render-core.ts';
-export type { Mounted } from './mount.ts';
+export type { MountOptions, Mounted } from './mount.ts';
 export type * from './types.ts';
 
 export interface Charts {
   renderChart(input: unknown, options?: RenderOptions): string;
   validateSpec(input: unknown): ChartSpec;
   /** Browser only. */
-  mountChart(el: HTMLElement, spec: unknown): Mounted;
+  mountChart(el: HTMLElement, spec: unknown, options?: MountOptions): Mounted;
 }
 
 export function createCharts(list: readonly ChartPlugin[]): Charts {
@@ -30,6 +30,6 @@ export function createCharts(list: readonly ChartPlugin[]): Charts {
   return {
     renderChart,
     validateSpec: (input) => validateWith(input, registry),
-    mountChart: (el, spec) => mountWith(el, spec, renderChart),
+    mountChart: (el, spec, options) => mountWith(el, spec, renderChart, options),
   };
 }

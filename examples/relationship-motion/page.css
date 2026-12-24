@@ -1,0 +1,37 @@
+/* Host tokens for the prototype; the chart library reads --ink / --surface and the --lc-c0..c2 relation colours. */
+:root { --ink: #14201b; --muted: #55625b; --surface: #ffffff; --surface-soft: #eef2ef; --line: #cfd8d2; --brand: #1c5fb0; --on-brand: #fff;
+  --rel-own: #2058b8; --rel-sup: #9a4a10; --rel-ind: #087353; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ink: #e8efe9; --muted: #a8b7ae; --surface: #1d2924; --surface-soft: #2a3832;
+  --line: #34433b; --brand: #8fb8f4; --on-brand: #10201a; --rel-own: #9abdff; --rel-sup: #ffbc83; --rel-ind: #7ae4be; color-scheme: dark; } }
+:root[data-theme="dark"] { --ink: #e8efe9; --muted: #a8b7ae; --surface: #1d2924; --surface-soft: #2a3832; --line: #34433b; --brand: #8fb8f4;
+  --on-brand: #10201a; --rel-own: #9abdff; --rel-sup: #ffbc83; --rel-ind: #7ae4be; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--ink); font: 16px/1.5 system-ui, "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif; }
+/* The relations block sits below the fold on a real company page; the entrance starts when it scrolls into view. */
+.page-lead { max-width: 920px; margin: 0 auto; min-height: 110vh; padding: 16px; color: var(--muted); }
+.panel { max-width: 920px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 1.25rem; margin: 0 0 8px; }
+.field-hint, .muted { color: var(--muted); font-size: 0.8125rem; margin: 4px 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.relations-panel { --lc-c0: var(--rel-own); --lc-c1: var(--rel-sup); --lc-c2: var(--rel-ind); }
+.relations-panel .lc-t-relationship { background: transparent; border: 0; margin: 0; padding: 0; }
+.relations-panel .lc-t-relationship figcaption { display: none; }
+.relations-panel .lc-rel-node { fill: var(--surface-soft); stroke: currentColor; }
+.relations-panel .lc-rel-center { fill: var(--rel-own); }
+.relations-panel .lc svg { display: block; width: 100%; height: auto; color: var(--ink); }
+.relations-controls, .relations-legend { display: flex; flex-wrap: wrap; gap: 8px 12px; margin: 12px 0; }
+.tag { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); text-decoration: none; }
+.tag[aria-current="true"] { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+.tag:focus-visible, a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.relations-legend span::before { content: ""; display: inline-block; vertical-align: middle; width: 1.4rem; border-top: 2px solid; margin-right: 4px; }
+.rel-supply::before { border-top-style: dashed !important; } .rel-industry::before { border-top-style: dotted !important; }
+.rel-ownership { color: var(--rel-own); } .rel-supply { color: var(--rel-sup); } .rel-industry { color: var(--rel-ind); }
+.rel-kind { display: block; font-size: 0.75rem; font-weight: 700; }
+.relations-compact { display: none; }
+@media (max-width: 720px) { .relations-wide { display: none; } .relations-compact { display: block; } }
+.table-scroll { margin-top: 16px; overflow-x: auto; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.data-table th, .data-table td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.data-table strong { display: block; } .data-table a { color: var(--brand); display: block; }
+.data-table caption { text-align: left; font-weight: 700; padding: 8px; }
+.count { margin: 12px 0 0; color: var(--muted); font-size: 0.8125rem; }

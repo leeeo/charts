@@ -31,6 +31,7 @@ import { examples as skyline } from './charts/skyline.ts';
 import { examples as sunburst } from './charts/sunburst.ts';
 import { examples as tree } from './charts/tree.ts';
 import { examples as network } from './charts/network.ts';
+import { examples as relationship } from './charts/relationship.ts';
 import { examples as chord } from './charts/chord.ts';
 import { examples as map } from './charts/map.ts';
 import { examples as finance } from './charts/finance.ts';
@@ -98,5 +99,5 @@ const core: Example[] = [
 
 export const examples: Example[] = [
   ...core,
-  ...waffle, ...segmented, ...funnel, ...gauge, ...bullet, ...slope, ...bump, ...stream, ...scatter, ...bubble, ...box, ...histogram, ...heatmap, ...calendar, ...treemap, ...sankey, ...pie, ...lollipop, ...dumbbell, ...waterfall, ...pareto, ...marimekko, ...radar, ...parallel, ...ridgeline, ...beeswarm, ...candlestick, ...finance, ...timeline, ...skyline, ...sunburst, ...tree, ...network, ...chord, ...map,
+  ...waffle, ...segmented, ...funnel, ...gauge, ...bullet, ...slope, ...bump, ...stream, ...scatter, ...bubble, ...box, ...histogram, ...heatmap, ...calendar, ...treemap, ...sankey, ...pie, ...lollipop, ...dumbbell, ...waterfall, ...pareto, ...marimekko, ...radar, ...parallel, ...ridgeline, ...beeswarm, ...candlestick, ...finance, ...timeline, ...skyline, ...sunburst, ...tree, ...network, ...relationship, ...chord, ...map,
 ];

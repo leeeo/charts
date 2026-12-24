@@ -31,6 +31,7 @@ import type { SkylineSpec } from './charts/skyline.ts';
 import type { SunburstSpec } from './charts/sunburst.ts';
 import type { TreeSpec } from './charts/tree.ts';
 import type { NetworkSpec } from './charts/network.ts';
+import type { RelationshipSpec } from './charts/relationship.ts';
 import type { ChordSpec } from './charts/chord.ts';
 import type { MapSpec } from './charts/map.ts';
 import type { PriceSpec } from './charts/price.ts';
@@ -74,6 +75,7 @@ export type PluginSpec =
   | SunburstSpec
   | TreeSpec
   | NetworkSpec
+  | RelationshipSpec
   | ChordSpec
   | MapSpec
   | PriceSpec
@@ -85,5 +87,5 @@ export type PluginSpec =
   | MarketmapSpec;
 
 export type {
-  WaffleSpec, SegmentedSpec, FunnelSpec, GaugeSpec, BulletSpec, SlopeSpec, BumpSpec, StreamSpec, ScatterSpec, BubbleSpec, BoxSpec, HistogramSpec, HeatmapSpec, CalendarSpec, TreemapSpec, SankeySpec, PieSpec, LollipopSpec, DumbbellSpec, WaterfallSpec, ParetoSpec, MarimekkoSpec, RadarSpec, ParallelSpec, RidgelineSpec, BeeswarmSpec, CandlestickSpec, TimelineSpec, SkylineSpec, SunburstSpec, TreeSpec, NetworkSpec, ChordSpec, MapSpec, PriceSpec, OhlcSpec, ComboSpec, SurpriseSpec, Range52Spec, ValuationSpec, MarketmapSpec,
+  WaffleSpec, SegmentedSpec, FunnelSpec, GaugeSpec, BulletSpec, SlopeSpec, BumpSpec, StreamSpec, ScatterSpec, BubbleSpec, BoxSpec, HistogramSpec, HeatmapSpec, CalendarSpec, TreemapSpec, SankeySpec, PieSpec, LollipopSpec, DumbbellSpec, WaterfallSpec, ParetoSpec, MarimekkoSpec, RadarSpec, ParallelSpec, RidgelineSpec, BeeswarmSpec, CandlestickSpec, TimelineSpec, SkylineSpec, SunburstSpec, TreeSpec, NetworkSpec, RelationshipSpec, ChordSpec, MapSpec, PriceSpec, OhlcSpec, ComboSpec, SurpriseSpec, Range52Spec, ValuationSpec, MarketmapSpec,
 };

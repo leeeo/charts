@@ -3,3 +3,4 @@ dist
 *.tgz
 .preview
 site/dist
+examples/relationship-motion/index.html

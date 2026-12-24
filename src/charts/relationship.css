@@ -1,0 +1,37 @@
+.lc-rel-ownership { color: var(--lc-c0, #4776d8); }
+.lc-rel-supply { color: var(--lc-c1, #a35b23); }
+.lc-rel-industry { color: var(--lc-c2, #49786d); }
+.lc-rel-line, .lc-rel-head { stroke: currentColor; stroke-width: 2; fill: none; }
+.lc-rel-supply .lc-rel-line { stroke-dasharray: 8 4; }
+.lc-rel-industry .lc-rel-line { stroke-dasharray: 2 4; }
+.lc-rel-node { fill: var(--lc-c0, #4776d8); stroke: currentColor; stroke-width: 1; }
+.lc-rel-center { stroke-width: 2.5; }
+.lc-rel-unknown { fill: none; stroke-dasharray: 2 2; }
+.lc-rel-label { fill: currentColor; font-weight: 650; pointer-events: none; }
+.lc-rel-point:focus-visible .lc-rel-node, .lc-rel-edge:focus-visible .lc-rel-line { stroke-width: 4; }
+/* interactive graphs (spec.interactive): emphasis, text detail, change of centre. Static output is untouched. */
+.lc-rel-i .lc-rel-point { cursor: pointer; outline: none; }
+/* The text detail below the graph carries the same words, so the value box (which covers neighbouring names) is not used. */
+.lc-rel-i .lc-pt:hover .lc-tip, .lc-rel-i .lc-pt:focus .lc-tip { display: none; }
+.lc-rel-i .lc-rel-node { transform-box: fill-box; transform-origin: center; }
+.lc-rel-i .lc-rel-e, .lc-rel-i .lc-rel-point { transition: opacity 0.16s; }
+.lc-rel-i .lc-rel-line, .lc-rel-i .lc-rel-head, .lc-rel-i .lc-rel-node { transition: stroke-width 0.16s, opacity 0.16s; }
+/* Emphasis is carried by line weight and node outline as well as opacity; dimmed marks keep at least 3:1 against the surface. */
+.lc-rel-on .lc-rel-e.is-dim { opacity: 0.7; }
+.lc-rel-on .lc-rel-e.is-dim .lc-rel-line, .lc-rel-on .lc-rel-e.is-dim .lc-rel-head { stroke-width: 1.25; }
+.lc-rel-on .lc-rel-e.is-strong .lc-rel-line, .lc-rel-on .lc-rel-e.is-strong .lc-rel-head { stroke-width: 3.5; }
+.lc-rel-on .lc-rel-point.is-dim .lc-rel-node { opacity: 0.7; }
+.lc-rel-on .lc-rel-point.is-strong .lc-rel-node { stroke-width: 3.5; }
+.lc-rel-i .lc-rel-point[aria-pressed="true"] .lc-rel-node { stroke-width: 4.5; }
+.lc-rel-detail { margin-top: 8px; min-height: 8.5em; color: var(--lc-ink); font-size: 0.8125rem; line-height: 1.45; overflow-wrap: anywhere; }
+.lc-rel-dt { margin: 0 0 4px; font-weight: 650; }
+.lc-rel-dl { margin: 0; padding-left: 1.1em; }
+.lc-rel-hint { margin: 6px 0 0; color: var(--lc-muted); }
+.lc-rel-go {
+  min-height: 44px; margin-top: 8px; padding: 0 14px; border: 1px solid currentColor; border-radius: 6px;
+  background: transparent; color: var(--lc-ink); font: inherit; cursor: pointer;
+}
+.lc-rel-go:focus-visible { outline: var(--lc-focus-width, 3px) solid var(--lc-focus-color, var(--lc-ink)); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .lc-rel-i .lc-rel-e, .lc-rel-i .lc-rel-point, .lc-rel-i .lc-rel-line, .lc-rel-i .lc-rel-head, .lc-rel-i .lc-rel-node { transition: none; }
+}

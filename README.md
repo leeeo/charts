@@ -34,7 +34,7 @@ leeeo 앱은 만든 방식이 제각각입니다. Next.js·React 앱이 있고, 
 ## 차트 종류
 
 <!-- types:start -->
-차트 종류 47가지, 예제 57개입니다. 모든 예제는 소개 사이트 갤러리에서 밝은·어두운 화면과 스펙 JSON으로 볼 수 있습니다.
+차트 종류 48가지, 예제 58개입니다. 모든 예제는 소개 사이트 갤러리에서 밝은·어두운 화면과 스펙 JSON으로 볼 수 있습니다.
 
 | type | 설명 | 미리보기 |
 |---|---|---|
@@ -93,8 +93,9 @@ leeeo 앱은 만든 방식이 제각각입니다. Next.js·React 앱이 있고, 
 | `sunburst` | 설치 경로 구성. 안쪽 고리가 앱, 바깥으로 갈수록 플랫폼·유입 채널입니다. 상상플레이 iOS 검색 유입은 집계 전이라 결측입니다. | ![설치 경로 구성](https://charts.leeeo.app/images/sunburst.png) |
 | `tree` | 월간 활성 사용자 분해. 전체 활성 사용자를 앱과 플랫폼으로 나눈 계층입니다. 상상플레이 iOS는 아직 집계 전이라 결측입니다. | ![월간 활성 사용자 분해](https://charts.leeeo.app/images/tree.png) |
 | `network` | 앱 간 사용자 이동. 한 달 동안 두 앱을 함께 쓴 사용자 수입니다. 선 두께가 공유 사용자 수, 점 크기가 연결 합계입니다. 집계가 끝나지 않은 연결은 점선입니다. | ![앱 간 사용자 이동](https://charts.leeeo.app/images/network.png) |
+| `relationship` | 공시로 보는 회사 관계 (움직임). 회사에 마우스를 올리거나 Tab으로 가면 그 회사의 선만 진하게 남고, 아래 글자에 지분 비율과 공시 건수가 나옵니다. 다른 회사를 중심으로 바꾸는 움직임은 onCenter 콜백을 연결한 앱에서만 켜집니다. 8개 회사만 DART 공시로 확인한 2026-12-24 기준 자료입니다. | ![공시로 보는 회사 관계 (움직임)](https://charts.leeeo.app/images/relationship-live.png) |
 | `chord` | 유입 경로 사이의 이동. 첫 방문 채널에서 두 번째 방문 채널로 옮겨 간 방문자 수입니다. 리본은 출발 채널 색이고 도착 쪽 끝이 뾰족합니다. 추적이 빠진 구간은 데이터 없음입니다. | ![유입 경로 사이의 이동](https://charts.leeeo.app/images/chord.png) |
-| `map` | 시도별 신규 설치. 10월 시도별 신규 설치 수입니다. 위치 권한을 거부해 집계하지 못한 시도는 빗금(데이터 없음)으로 표시합니다. | ![시도별 신규 설치](https://charts.leeeo.app/images/map.png) |
+| `map` | 시도별 신규 설치. 10월 시도별 신규 설치 수입니다. 이름 아래 굵은 숫자가 값이고(showValues), 위치 권한을 거부해 집계하지 못한 시도는 빗금(데이터 없음)으로 표시합니다. | ![시도별 신규 설치](https://charts.leeeo.app/images/map.png) |
 <!-- types:end -->
 
 어두운 화면에서도 같은 스펙으로 그려집니다.
@@ -164,6 +165,39 @@ export function Visits({ spec }) {
 
 서버 렌더링이 되고, 결과 마크업은 `renderChart`와 같습니다. `react`는 선택 peer dependency입니다.
 
+### 관계 그래프의 움직임 (`relationship` + `interactive: true`, `./dom` · `./react-live`)
+
+회사 관계 그래프(`relationship`)에만 있는 선택 기능입니다. 스펙에 `interactive: true`가 없으면 출력은 그대로입니다.
+서버가 그린 SVG는 JavaScript 없이도 완전하고(모든 선·이름, 중심 회사의 관계 글자), 브라우저 어댑터가 그 위에 아래를 얹습니다.
+
+- **강조.** 회사에 마우스를 올리거나, Tab으로 가거나, 누르면 그 회사의 선과 반대편 회사만 진하게 남습니다. 색만으로 구분하지 않고
+  선 굵기·원 테두리를 함께 바꾸며, 흐려진 선도 배경과 3:1 이상 대비를 유지합니다. 선별 내용(`links[].label`: 지분 비율, 공시 건수 등)은 그래프 아래
+  **글자**로 나오고, 키보드·터치 변경은 스크린 리더에 알려집니다(마우스 올림만으로는 읽지 않습니다). 회사마다 탭 정지 하나이고 터치 영역은 44px입니다.
+- **중심 바꾸기.** `onCenter({ id, previous })`와 `lc-relationship-center` 이벤트(버블링)로 독자의 요청을 알립니다. 라이브러리는 주소를 바꾸지 않습니다.
+  호스트가 주소·표를 갱신하고 새 스펙을 `update()`에 주면, 남는 회사는 부드럽게 옮겨 가고 새 회사는 나타나며 사라질 회사는 옅어집니다(약 0.5초).
+  옮겨 가는 동안은 이름을 숨기고 멈춘 뒤 다시 보여 주므로 이름끼리 겹치는 순간이 없습니다. 초점은 고른 회사에 머뭅니다.
+  고르는 방법은 회사를 한 번 눌러 고정한 뒤 "이 회사를 중심으로 보기" 버튼, 또는 같은 회사를 한 번 더 누르는 것입니다(`onCenter`를 주었을 때만).
+- **움직임 줄이기.** `prefers-reduced-motion: reduce`이거나 `motion: 'off'`이면 모든 움직임이 빠지고 강조·글자는 같습니다.
+- `entrance: true`는 처음 화면에 보일 때 선이 지분 → 공급계약 → 동종 업종 순으로 한 번(약 0.8초) 그려지게 합니다. 이해를 돕는다고 확인하지 못한 꾸밈이라 기본은 꺼 두었습니다.
+- 런타임 의존성 없음, 인라인 스크립트·스타일·`eval` 없음(`script-src 'self'`, `style-src 'self'`에서 동작).
+
+```js
+import { mountChart } from 'leeeo-charts/dom';
+const chart = mountChart(target, specFor('005930'), {
+  onCenter({ id }) {
+    history.pushState(null, '', `?c=${id}`);   // 주소는 호스트가 바꿉니다
+    renderTables(id);                           // 표 등 주변 화면도 같은 요청으로 갱신
+    chart.update(specFor(id));                  // 새 스펙을 주면 옮겨 갑니다 (초점은 그 회사에 머묾)
+  },
+});
+addEventListener('popstate', () => chart.update(specFor(new URLSearchParams(location.search).get('c') ?? '005930')));
+```
+
+서버에서 그린 마크업이 이미 있으면 다시 그리지 않도록 `attachChart(el, { onCenter })`(`./dom`)를, React에서는
+`import { LiveChart } from 'leeeo-charts/react-live'`(`<LiveChart spec={spec} width={840} onCenter={...} />`, 클라이언트 컴포넌트)를 씁니다.
+`mountChart`는 요소 너비로 다시 그리므로, 서버 화면과 폭을 맞추려면 `attachChart`나 `LiveChart`가 맞습니다.
+시험 페이지: `examples/relationship-motion/`(`npm run build` → `node examples/relationship-motion/build.mjs` → `node examples/relationship-motion/serve.mjs`).
+
 ### Node · 빌드 단계 (기본 진입점)
 
 Node 20 이상에서 다음을 `quickstart.mjs`로 저장하고 `node quickstart.mjs`로 실행합니다.
@@ -225,6 +259,12 @@ console.log(renderChart(spec, { width: 720 })); // 차트 SVG와 데이터 표�
 
 `overlays`: `{ kind: 'sma' | 'ema' | 'bollinger', window (2~250 정수), k? (볼린저 폭, 기본 2) }[]`, 최대 4개.
 `convention`: `kr`(기본, 상승 빨강·하락 파랑) 또는 `global`(상승 초록·하락 빨강). 등락은 ▲/▼·부호 있는 숫자·모양(OHLC 눈금)으로도 읽힙니다.
+
+관계 그래프(`relationship`, 0.10.0 제안): 회사 하나를 가운데 두고 지분·공급계약·동종 업종 선을 두 단계까지 보여 줍니다.
+
+| type | 추가 필드 |
+|---|---|
+| `relationship` | `center`, `sizeLabel`(원 크기가 무엇인지), `sizeMax?`(여러 화면에서 원 크기 기준을 고정), `nodes: { id, label, size (0 이상 또는 null=미확인) }[]`(최대 16), `links: { source, target, kind: 'ownership' \| 'supply' \| 'industry', label }[]`(최대 48), `interactive?`. 모든 노드는 `center`에서 두 단계 안이어야 합니다. 지분·공급계약은 방향이 있고 동종 업종은 없습니다. |
 
 알 수 없는 속성은 거부합니다. 글자는 이스케이프하고, 색은 `#hex`, `var(--토큰)`, 색 이름만 받습니다.
 
