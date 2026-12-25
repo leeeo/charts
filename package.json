@@ -1,6 +1,6 @@
 {
   "name": "@leeeo/charts",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Accessible SVG charts from typed JSON. Zero runtime dependencies, with an optional React adapter.",
   "type": "module",
   "license": "MIT",

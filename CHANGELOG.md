@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (proposal)
+## 0.11.0 (2026-12-25)
 - New entries `./core-dom` (`attachChart(el, charts, options)`) and `./core-react-live` (`<LiveChart charts={charts} .../>`) take the
   renderer made by `createCharts([...])`. A page that only shows the relationship graph no longer ships all 48 chart types:
   `./dom` and `./react-live` reach the complete registry through `render.js`, which no bundler can drop. Output and
